@@ -1,0 +1,1 @@
+19	Predict the price of cryptocurrencies	https://www.kaggle.com/datasets/vbmokin/forecasting-top-cryptocurrencies/data	The dataset contains information on cryptocurrencies with a capitalization of more billion USD	Predict the price of cryptocurrencies
