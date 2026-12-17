@@ -15,6 +15,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { AskAiWidget } from "@/components/AskAiWidget";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: LayoutGrid },
@@ -172,6 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
       </div>
+      <AskAiWidget />
     </div>
   );
 }

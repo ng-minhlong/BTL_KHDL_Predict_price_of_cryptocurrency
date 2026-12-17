@@ -1,3 +1,10 @@
+### RUN 
+cd c:\Users\Thinkpad\Desktop\KHDL\BTL\python
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+cd c:\Users\Thinkpad\Desktop\KHDL\BTL\nextjs
+npx next dev
+
 # BTL — Cryptocurrency Price Prediction
 
 > Tài liệu kiến trúc và quy ước triển khai cho dự án BTL gồm **Next.js frontend** và **Python FastAPI/ML service**.
