@@ -31,7 +31,7 @@
 
 ## 3. FastAPI Contract (Synchronized with Next.js)
 Base URL: `PYTHON_API_BASE_URL` (default `http://localhost:8000` in dev)
-CORS: `CORS_ORIGINS` env var (e.g. `http://localhost:3000`).
+CORS: `CORS_ORIGINS` env var (e.g. `http://localhost:3028`).
 
 Endpoints:
 - `GET /health` -> `{ status, dataset_loaded, models_trained, timestamp }`

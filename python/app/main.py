@@ -23,7 +23,7 @@ app = FastAPI(title="QuantCrypto Research Lab API", version="1.0.0")
 
 cors_origins = [
     o.strip()
-    for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    for o in os.getenv("CORS_ORIGINS", "http://localhost:3028").split(",")
     if o.strip()
 ]
 app.add_middleware(
