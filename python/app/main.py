@@ -42,6 +42,31 @@ class PredictRequest(BaseModel):
     window_days: int = Field(default=180, ge=30, le=730)
 
 
+def build_forecast_features(history: list[float], feature_cols: list[str]) -> np.ndarray:
+    """Build a feature row from observations available at the forecast origin."""
+    close = pd.Series(history, dtype="float64")
+    row = {}
+    for lag in range(1, 15):
+        row[f"lag_{lag}"] = float(close.iloc[-lag])
+    for window in (7, 14, 20, 30):
+        row[f"sma_{window}"] = float(close.tail(window).mean())
+    for span in (7, 14):
+        row[f"ema_{span}"] = float(close.ewm(span=span, adjust=False).mean().iloc[-1])
+    delta = close.diff()
+    gain = delta.clip(lower=0).rolling(14).mean().iloc[-1]
+    loss = (-delta.clip(upper=0)).rolling(14).mean().iloc[-1]
+    row["rsi_14"] = float(100 - 100 / (1 + gain / loss)) if loss and pd.notna(loss) else 50.0
+    std_20 = close.rolling(20).std().iloc[-1]
+    row["bb_width"] = float(4 * std_20 / row["sma_20"]) if row["sma_20"] else 0.0
+    log_returns = np.log(close / close.shift(1))
+    row["log_return"] = float(log_returns.iloc[-1]) if pd.notna(log_returns.iloc[-1]) else 0.0
+    row["volatility_30d"] = float(log_returns.tail(30).std() * np.sqrt(365))
+    values = np.asarray([row[col] for col in feature_cols], dtype="float64").reshape(1, -1)
+    if not np.isfinite(values).all():
+        raise HTTPException(status_code=422, detail="Insufficient finite history for forecast features.")
+    return values
+
+
 def load_data() -> pd.DataFrame:
     if not DATA_PATH.exists():
         raise HTTPException(status_code=503, detail="Dataset not prepared yet. Run ingest_and_train.py.")
@@ -238,11 +263,19 @@ def predict_price(req: PredictRequest):
     bundle = load_models_bundle()
 
     sym = req.symbol.upper()
-    sub = df[df["Symbol"] == sym].dropna().sort_values("Date").reset_index(drop=True)
+    if sym != "BTC":
+        raise HTTPException(
+            status_code=422,
+            detail="The persisted model bundle and evaluation metrics were trained for BTC only. Select BTC to avoid applying a BTC model to another asset.",
+        )
+    sub = df[df["Symbol"] == sym].sort_values("Date").reset_index(drop=True)
     if sub.empty:
         raise HTTPException(status_code=404, detail=f"Symbol {sym} not found")
 
     feature_cols = bundle["feature_cols"]
+    # The newest row has no future target by definition; retain it when its
+    # observed forecast features are complete instead of dropping it wholesale.
+    sub = sub.dropna(subset=feature_cols).reset_index(drop=True)
     scaler = bundle["scaler"]
     models = bundle["models"]
 
@@ -257,12 +290,11 @@ def predict_price(req: PredictRequest):
     # Recursive multi-step forecast
     history_closes = sub["Close"].tolist()
     schedule = []
-    current_row = latest_row[feature_cols].values.astype(float).reshape(1, -1)
-
     for step in range(1, req.horizon_days + 1):
         if req.model_id == "M1" or req.model_id not in models:
             pred_price = history_closes[-1]
         else:
+            current_row = build_forecast_features(history_closes, feature_cols)
             scaled = scaler.transform(current_row)
             pred_price = float(models[req.model_id].predict(scaled)[0])
 
@@ -275,10 +307,6 @@ def predict_price(req: PredictRequest):
             "expected_daily_change_pct": round(daily_chg, 2),
         })
         history_closes.append(pred_price)
-
-        # Shift lag features for next step
-        new_lags = [history_closes[-i] for i in range(1, 15)]
-        current_row[0, :14] = new_lags
 
     predicted_target = schedule[-1]["predicted_price"]
     expected_change_pct = ((predicted_target - latest_close) / latest_close * 100) if latest_close else 0.0

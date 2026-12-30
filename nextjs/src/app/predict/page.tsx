@@ -26,7 +26,8 @@ const MODELS = [
   { id: "M1", name: "Persistence Baseline" },
 ];
 
-const SYMBOLS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA", "DOGE", "AVAX", "DOT", "LTC", "LINK", "ATOM"];
+// The current serialized models and evaluation artifact were trained on BTC only.
+const SYMBOLS = ["BTC"];
 
 export default function PredictPage() {
   const [symbol, setSymbol] = useState("BTC");
@@ -66,7 +67,7 @@ export default function PredictPage() {
         <div className="lg:col-span-4 bg-white rounded-xl border border-[#e2e8f0] p-5 space-y-4 h-fit">
           <div>
             <h2 className="text-base font-bold">Forecast Configuration</h2>
-            <p className="text-xs text-[#64748b]">Configure asset, model, and training window</p>
+            <p className="text-xs text-[#64748b]">BTC next-day model, recursively extended to the selected horizon</p>
           </div>
 
           <div className="space-y-1.5">

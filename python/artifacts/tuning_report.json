@@ -1,0 +1,75 @@
+{
+  "symbol": "BTC",
+  "target": "Close_(t+1)",
+  "feature_count": 24,
+  "split": {
+    "train": {
+      "rows": 419,
+      "start": "2025-01-16",
+      "end": "2026-03-10"
+    },
+    "validation": {
+      "rows": 140,
+      "start": "2026-03-11",
+      "end": "2026-07-28"
+    },
+    "test": {
+      "rows": 140,
+      "start": "2026-07-29",
+      "end": "2026-12-15"
+    },
+    "method": "chronological 60/20/20; scaler fitted only on fit segment"
+  },
+  "selection_metric": "validation RMSE",
+  "searches": [
+    {
+      "model_family": "Ridge",
+      "candidates": 5,
+      "validation_best_rmse": 1386.1426,
+      "selected_params": {
+        "alpha": 0.01
+      }
+    },
+    {
+      "model_family": "RandomForestRegressor",
+      "candidates": 18,
+      "validation_best_rmse": 4864.6287,
+      "selected_params": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 5
+      }
+    }
+  ],
+  "final_test_results": [
+    {
+      "model_family": "Ridge",
+      "selected_params": {
+        "alpha": 0.01
+      },
+      "test_metrics": {
+        "mae": 1187.049,
+        "rmse": 1730.1701,
+        "mape_pct": 1.7626,
+        "r2": 0.978
+      },
+      "fit_seconds": 0.0022
+    },
+    {
+      "model_family": "RandomForestRegressor",
+      "selected_params": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 5
+      },
+      "test_metrics": {
+        "mae": 3049.5977,
+        "rmse": 5341.7713,
+        "mape_pct": 5.3323,
+        "r2": 0.7901
+      },
+      "fit_seconds": 0.2269
+    }
+  ],
+  "note": "This is a separate tuning experiment. It does not overwrite model_metrics.json or the serving model bundle."
+}
