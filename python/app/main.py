@@ -7,6 +7,7 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
+import sklearn
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -83,8 +84,21 @@ def load_metrics() -> dict:
 def load_models_bundle() -> dict:
     if not MODELS_PATH.exists():
         raise HTTPException(status_code=503, detail="Trained models not found.")
-    with open(MODELS_PATH, "rb") as f:
-        return pickle.load(f)
+    try:
+        with open(MODELS_PATH, "rb") as f:
+            bundle = pickle.load(f)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Model artifact could not be loaded. Deploy it with the same scikit-learn version used during training (1.9.1), then redeploy the API.",
+        ) from exc
+    artifact_version = bundle.get("sklearn_version")
+    if artifact_version and artifact_version != sklearn.__version__:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Model artifact uses scikit-learn {artifact_version}, but API runtime uses {sklearn.__version__}. Rebuild/redeploy the artifact with matching dependencies.",
+        )
+    return bundle
 
 
 @app.get("/health")

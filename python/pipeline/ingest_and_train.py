@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import sklearn
 import yfinance as yf
 from sklearn.ensemble import (
     ExtraTreesRegressor,
@@ -206,7 +207,8 @@ def train_and_evaluate(df: pd.DataFrame) -> None:
         json.dump(payload, f, indent=2)
 
     with open(ARTIFACTS_DIR / "models.pkl", "wb") as f:
-        pickle.dump({"scaler": scaler, "models": trained_models, "feature_cols": feature_cols}, f)
+        pickle.dump({"scaler": scaler, "models": trained_models, "feature_cols": feature_cols,
+                     "sklearn_version": sklearn.__version__}, f)
 
     print(f"Trained 10 models. Selected on validation: {best_model_id}; test RMSE={best_rmse:.2f}")
 

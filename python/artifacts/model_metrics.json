@@ -46,8 +46,8 @@
       "id": "M4",
       "name": "Ridge Regression (validation tuned)",
       "category": "Tuned",
-      "train_time_sec": 0.0014,
-      "inference_time_ms": 0.28,
+      "train_time_sec": 0.0013,
+      "inference_time_ms": 0.2,
       "validation_rmse": 1386.1426,
       "status": "Tuned"
     },
@@ -59,8 +59,8 @@
       "id": "M5",
       "name": "Lasso Regression (alpha=0.01)",
       "category": "Regularized",
-      "train_time_sec": 0.0371,
-      "inference_time_ms": 0.34,
+      "train_time_sec": 0.0287,
+      "inference_time_ms": 0.27,
       "validation_rmse": 1397.1461,
       "status": "Regularized"
     },
@@ -85,8 +85,8 @@
       "id": "M2",
       "name": "Linear Regression (OLS)",
       "category": "Linear",
-      "train_time_sec": 0.0025,
-      "inference_time_ms": 0.36,
+      "train_time_sec": 0.0017,
+      "inference_time_ms": 0.15,
       "validation_rmse": 1449.1206,
       "status": "Linear"
     },
@@ -98,8 +98,8 @@
       "id": "M3",
       "name": "Ridge Regression (alpha=1.0)",
       "category": "Regularized",
-      "train_time_sec": 0.0015,
-      "inference_time_ms": 0.23,
+      "train_time_sec": 0.0009,
+      "inference_time_ms": 0.14,
       "validation_rmse": 1756.728,
       "status": "Regularized"
     },
@@ -111,8 +111,8 @@
       "id": "M8",
       "name": "HistGradientBoosting Regressor",
       "category": "Boosting",
-      "train_time_sec": 0.7349,
-      "inference_time_ms": 4.99,
+      "train_time_sec": 0.439,
+      "inference_time_ms": 5.21,
       "validation_rmse": 4033.4003,
       "status": "Boosting"
     },
@@ -124,8 +124,8 @@
       "id": "M7",
       "name": "Random Forest (validation tuned)",
       "category": "Tuned",
-      "train_time_sec": 0.3109,
-      "inference_time_ms": 54.58,
+      "train_time_sec": 0.2015,
+      "inference_time_ms": 32.74,
       "validation_rmse": 4864.6287,
       "status": "Tuned"
     },
@@ -137,8 +137,8 @@
       "id": "M6",
       "name": "Random Forest (100 trees)",
       "category": "Ensemble",
-      "train_time_sec": 0.3276,
-      "inference_time_ms": 57.45,
+      "train_time_sec": 0.2342,
+      "inference_time_ms": 26.77,
       "validation_rmse": 5463.8856,
       "status": "Ensemble"
     },
@@ -150,8 +150,8 @@
       "id": "M9",
       "name": "ExtraTrees Regressor (150 trees)",
       "category": "Ensemble",
-      "train_time_sec": 0.3479,
-      "inference_time_ms": 82.49,
+      "train_time_sec": 0.2753,
+      "inference_time_ms": 102.26,
       "validation_rmse": 5089.6631,
       "status": "Ensemble"
     },
@@ -163,8 +163,8 @@
       "id": "M10",
       "name": "MLP Neural Network (64, 32)",
       "category": "Neural Net",
-      "train_time_sec": 1.712,
-      "inference_time_ms": 0.59,
+      "train_time_sec": 1.321,
+      "inference_time_ms": 0.66,
       "validation_rmse": 40564.9759,
       "status": "Neural Net"
     }

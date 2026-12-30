@@ -13,6 +13,7 @@
 - [EDA và residual analysis (Markdown)](../../python/artifacts/eda-residual-analysis.md)
 - [Residuals BTC test, 140 ngày (CSV)](../../python/artifacts/btc_test_residuals.csv)
 - [Profile từng symbol (CSV)](../../python/artifacts/dataset_profile_by_symbol.csv)
+- [Hướng dẫn fix lỗi API Vercel](vercel-api-fix.md)
 
 ## Trạng thái đánh giá
 
