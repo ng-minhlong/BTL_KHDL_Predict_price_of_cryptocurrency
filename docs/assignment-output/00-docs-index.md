@@ -7,6 +7,13 @@
 - [Script thuyết trình theo slide](05-script-thuyet-trinh.md)
 - [Slide Canva 10 trang — bản cập nhật có tuning validation](https://canva.link/iacmo93sxrfnxgi)
 
+## Artifact kiểm tra mới
+
+- [Bảng mô tả chi tiết 10 mô hình (Excel)](Bang-mo-ta-chi-tiet-mo-hinh.xlsx)
+- [EDA và residual analysis (Markdown)](../../python/artifacts/eda-residual-analysis.md)
+- [Residuals BTC test, 140 ngày (CSV)](../../python/artifacts/btc_test_residuals.csv)
+- [Profile từng symbol (CSV)](../../python/artifacts/dataset_profile_by_symbol.csv)
+
 ## Trạng thái đánh giá
 
 Workbook đang tick 8,75/20 và hiển thị 4,5/10. Sau rà soát, chưa đủ bằng chứng để nói bài đạt ≥9/10. Các chỉnh sửa code đã cải thiện tính đúng của forecast, nhưng chưa bổ sung validation-based hyperparameter tuning, báo cáo EDA đầy đủ hay video demo. Không tạo video theo yêu cầu hiện tại.

@@ -13,18 +13,23 @@ tuning_path = ROOT / "python" / "artifacts" / "tuning_report.json"
 tuning = json.loads(tuning_path.read_text(encoding="utf-8")) if tuning_path.exists() else {}
 by_id = {row["id"]: row for row in metrics["models"]}
 
-rows = [
-    ("M1 · Persistence", "Baseline: dự báo Close(t+1) = Close(t); không có tham số học.", "MAE $1,178.92 | RMSE $1,802.63 | MAPE 1.7618% | R² 0.9761", "Naive baseline; rất cạnh tranh ở MAE/MAPE."),
-    ("M2 · OLS", "LinearRegression; fit intercept mặc định; không regularization.", "MAE $1,225.11 | RMSE $1,883.11 | MAPE 1.8528% | R² 0.9739", "Mốc hồi quy tuyến tính."),
-    ("M3 · Ridge α=1", "Ridge(alpha=1.0); L2 regularization; scaler MinMax fit trên train.", "MAE $1,383.30 | RMSE $1,909.59 | MAPE 2.0391% | R² 0.9732", "Cấu hình regularized tham chiếu."),
-    ("M4 · Ridge α=10", "Ridge(alpha=10.0); L2 mạnh hơn M3. Tuning riêng chọn α=0.01 từ 5 giá trị trên validation.", "Serving: MAE $1,866.16 | RMSE $2,690.07 | MAPE 2.7798% | R² 0.9468. Tuned α=.01 test RMSE $1,730.17.", "Tuning là thí nghiệm độc lập, chưa thay serving bundle."),
-    ("M5 · Lasso α=.01", "Lasso(alpha=0.01, max_iter=5000); L1 regularization.", "MAE $1,199.26 | RMSE $1,730.62 | MAPE 1.7926% | R² 0.9780", "Best RMSE trong serving artifact cũ; M1 tốt hơn MAE/MAPE."),
-    ("M6 · Random Forest", "100 cây; max_depth=10; random_state=42; n_jobs=-1.", "MAE $3,185.68 | RMSE $5,492.75 | MAPE 5.5256% | R² 0.7781", "Bagging cây quyết định."),
-    ("M7 · RF preset", "200 cây; max_depth=15; min_samples_leaf=3; random_state=42.", "Serving: MAE $3,068.26 | RMSE $5,316.47 | MAPE 5.3307% | R² 0.7921. Tuned RF test RMSE $5,341.77.", "Tuned grid riêng chọn 100 cây/depth 8/leaf 5 theo validation."),
-    ("M8 · HistGradientBoosting", "max_iter=150; learning_rate=0.05; random_state=42.", "MAE $3,214.79 | RMSE $5,258.79 | MAPE 5.5179% | R² 0.7966", "Boosting histogram."),
-    ("M9 · ExtraTrees", "150 cây; max_depth=12; random_state=42; n_jobs=-1.", "MAE $3,255.03 | RMSE $5,607.31 | MAPE 5.6304% | R² 0.7687", "Ensemble ngẫu nhiên hóa ngưỡng phân tách."),
-    ("M10 · MLP", "hidden_layer_sizes=(64,32); max_iter=500; random_state=42; scaler MinMax.", "MAE $26,291.55 | RMSE $27,546.46 | MAPE 38.9740% | R² -4.5811", "Kém rõ rệt trên holdout; không chọn triển khai."),
+specs = [
+    ("M1 · Persistence", "Close(t+1)=Close(t); không có tham số học.", "Naive baseline."),
+    ("M2 · OLS", "LinearRegression; fit_intercept mặc định.", "Hồi quy tuyến tính."),
+    ("M3 · Ridge α=1", "Ridge(alpha=1.0); L2 regularization.", "Cấu hình regularized tham chiếu."),
+    ("M4 · Ridge tuned", "Ridge(alpha=0.01), chọn trên validation RMSE từ 5 alpha.", "Tham số validation-selected; deployed bundle mới."),
+    ("M5 · Lasso α=.01", "Lasso(alpha=0.01, max_iter=5000); L1 regularization.", "Cấu hình L1."),
+    ("M6 · Random Forest", "100 trees; max_depth=10; random_state=42.", "Ensemble bagging."),
+    ("M7 · RF tuned", "100 trees; max_depth=8; min_samples_leaf=5; chọn trong 18 tổ hợp.", "Tham số validation-selected; deployed bundle mới."),
+    ("M8 · HistGradientBoosting", "max_iter=150; learning_rate=0.05; random_state=42.", "Boosting."),
+    ("M9 · ExtraTrees", "150 trees; max_depth=12; random_state=42.", "Ensemble randomized trees."),
+    ("M10 · MLP", "hidden_layer_sizes=(64,32); max_iter=500; random_state=42.", "Chưa hội tụ hết max_iter; kết quả yếu."),
 ]
+rows = []
+for i, (name, params, note) in enumerate(specs, 1):
+    m = by_id[f"M{i}"]
+    result = f"MAE ${m['mae']:,.2f} | RMSE ${m['rmse']:,.2f} | MAPE {m['mape']:.4f}% | R² {m['r2']:.4f} | Val RMSE ${m['validation_rmse']:,.2f}"
+    rows.append((name, params, result, note))
 
 wb = Workbook()
 ws = wb.active

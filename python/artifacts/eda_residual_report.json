@@ -1,0 +1,431 @@
+{
+  "dataset": {
+    "path": "python/data/crypto_ohlcv.csv",
+    "rows": 9490,
+    "columns": 34,
+    "symbols": 13,
+    "columns_list": [
+      "Date",
+      "Close",
+      "High",
+      "Low",
+      "Open",
+      "Volume",
+      "Symbol",
+      "Name",
+      "MarketCap",
+      "lag_1",
+      "lag_2",
+      "lag_3",
+      "lag_4",
+      "lag_5",
+      "lag_6",
+      "lag_7",
+      "lag_8",
+      "lag_9",
+      "lag_10",
+      "lag_11",
+      "lag_12",
+      "lag_13",
+      "lag_14",
+      "sma_7",
+      "sma_14",
+      "sma_20",
+      "sma_30",
+      "ema_7",
+      "ema_14",
+      "rsi_14",
+      "bb_width",
+      "log_return",
+      "volatility_30d",
+      "target_next_close"
+    ],
+    "duplicate_symbol_date_rows": 0,
+    "close_missing_rows": 0,
+    "date_start": "2024-12-17",
+    "date_end": "2026-12-17",
+    "source_note": "OHLCV cache from Yahoo Finance/yfinance; Kaggle source is static metadata and is not a price time series."
+  },
+  "per_symbol": [
+    {
+      "symbol": "ADA",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 0.1176000013947486,
+      "close_median": 0.4032490104436874,
+      "close_max": 1.1351219415664673
+    },
+    {
+      "symbol": "ATOM",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 0.9265999794006348,
+      "close_median": 2.3737235069274902,
+      "close_max": 8.525102615356445
+    },
+    {
+      "symbol": "AVAX",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 5.350613117218018,
+      "close_median": 13.642584323883057,
+      "close_max": 47.83877182006836
+    },
+    {
+      "symbol": "BNB",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 424.3717346191406,
+      "close_median": 665.7622985839844,
+      "close_max": 1310.21435546875
+    },
+    {
+      "symbol": "BTC",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 43018.3359375,
+      "close_median": 86104.71484375,
+      "close_max": 124752.53125
+    },
+    {
+      "symbol": "DOGE",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 0.0441370010375976,
+      "close_median": 0.14024300128221512,
+      "close_max": 0.4159390032291412
+    },
+    {
+      "symbol": "DOT",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 0.5066699981689453,
+      "close_median": 2.126158595085144,
+      "close_max": 8.476944923400879
+    },
+    {
+      "symbol": "ETH",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 1327.8858642578125,
+      "close_median": 2471.33935546875,
+      "close_max": 4831.3486328125
+    },
+    {
+      "symbol": "LINK",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 6.883624076843262,
+      "close_median": 13.008911609649658,
+      "close_max": 27.82374763488769
+    },
+    {
+      "symbol": "LTC",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 32.19780731201172,
+      "close_median": 77.94802474975586,
+      "close_max": 136.990234375
+    },
+    {
+      "symbol": "SHIB",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 3.000000106112566e-06,
+      "close_median": 7.999999979801942e-06,
+      "close_max": 2.5999999706982635e-05
+    },
+    {
+      "symbol": "SOL",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 54.86845016479492,
+      "close_median": 126.907470703125,
+      "close_max": 261.8697509765625
+    },
+    {
+      "symbol": "XRP",
+      "rows": 730,
+      "start_date": "2024-12-17",
+      "end_date": "2026-12-17",
+      "missing_close": 0,
+      "duplicate_symbol_date": 0,
+      "close_min": 0.7342020273208618,
+      "close_median": 2.0239404439926147,
+      "close_max": 3.55576491355896
+    }
+  ],
+  "btc_close": {
+    "count": 730,
+    "mean": 87460.66864297945,
+    "median": 86104.71484375,
+    "std": 18268.114046590108,
+    "min": 43018.3359375,
+    "max": 124752.53125
+  },
+  "evaluation": {
+    "model_selected_on_validation": "M1",
+    "split": {
+      "train_rows": 419,
+      "validation_rows": 140,
+      "test_rows": 140,
+      "train_end": "2026-03-10",
+      "validation_end": "2026-07-28",
+      "test_start": "2026-07-29",
+      "test_end": "2026-12-15"
+    },
+    "test_points": 140,
+    "residual_definition": "actual - predicted",
+    "residual_mean": -134.93964285714281,
+    "residual_median": -16.81999999999607,
+    "residual_std": 1804.0270263809305,
+    "residual_mae": 1178.9223571428577,
+    "residual_rmse": 1802.6302155578508,
+    "residual_positive_count": 67,
+    "residual_negative_count": 73,
+    "ape_mean_pct": 1.7618424893037623,
+    "ape_median_pct": 0.9408008873461389,
+    "ape_p95_pct": 6.3110626245540065,
+    "top_ape_dates": [
+      {
+        "date": "2026-12-03",
+        "actual": 45358.29,
+        "predicted": 52760.89,
+        "residual": -7402.5999999999985,
+        "ape_pct": 16.320280151654742
+      },
+      {
+        "date": "2026-12-02",
+        "actual": 52760.89,
+        "predicted": 58867.99,
+        "residual": -6107.0999999999985,
+        "ape_pct": 11.575051141100916
+      },
+      {
+        "date": "2026-12-09",
+        "actual": 46876.63,
+        "predicted": 50420.13,
+        "residual": -3543.5,
+        "ape_pct": 7.559203807952919
+      },
+      {
+        "date": "2026-12-05",
+        "actual": 46408.95,
+        "predicted": 43018.34,
+        "residual": 3390.6100000000006,
+        "ape_pct": 7.305939910297477
+      },
+      {
+        "date": "2026-08-20",
+        "actual": 78335.19,
+        "predicted": 73032.76,
+        "residual": 5302.430000000008,
+        "ape_pct": 6.768899137156631
+      },
+      {
+        "date": "2026-08-18",
+        "actual": 69266.19,
+        "predicted": 64680.71,
+        "residual": 4585.480000000003,
+        "ape_pct": 6.620084055438885
+      },
+      {
+        "date": "2026-11-13",
+        "actual": 64128.05,
+        "predicted": 68249.27,
+        "residual": -4121.220000000001,
+        "ape_pct": 6.426548132993286
+      },
+      {
+        "date": "2026-09-20",
+        "actual": 86602.91,
+        "predicted": 81142.61,
+        "residual": 5460.300000000003,
+        "ape_pct": 6.30498443989931
+      },
+      {
+        "date": "2026-12-08",
+        "actual": 50420.13,
+        "predicted": 47297.52,
+        "residual": 3122.6100000000006,
+        "ape_pct": 6.193181175851789
+      },
+      {
+        "date": "2026-11-04",
+        "actual": 75942.12,
+        "predicted": 80405.29,
+        "residual": -4463.169999999998,
+        "ape_pct": 5.877067956491073
+      }
+    ],
+    "model_table": [
+      {
+        "mae": 1187.049,
+        "rmse": 1730.1701,
+        "mape": 1.7626,
+        "r2": 0.978,
+        "id": "M4",
+        "name": "Ridge Regression (validation tuned)",
+        "category": "Tuned",
+        "train_time_sec": 0.0014,
+        "inference_time_ms": 0.28,
+        "validation_rmse": 1386.1426,
+        "status": "Tuned"
+      },
+      {
+        "mae": 1199.2567,
+        "rmse": 1730.615,
+        "mape": 1.7926,
+        "r2": 0.978,
+        "id": "M5",
+        "name": "Lasso Regression (alpha=0.01)",
+        "category": "Regularized",
+        "train_time_sec": 0.0371,
+        "inference_time_ms": 0.34,
+        "validation_rmse": 1397.1461,
+        "status": "Regularized"
+      },
+      {
+        "mae": 1178.9228,
+        "rmse": 1802.6306,
+        "mape": 1.7618,
+        "r2": 0.9761,
+        "id": "M1",
+        "name": "Persistence Baseline",
+        "category": "Baseline",
+        "train_time_sec": 0.0,
+        "inference_time_ms": 0.0,
+        "validation_rmse": 1314.0256,
+        "status": "Best Model"
+      },
+      {
+        "mae": 1225.1073,
+        "rmse": 1883.1104,
+        "mape": 1.8528,
+        "r2": 0.9739,
+        "id": "M2",
+        "name": "Linear Regression (OLS)",
+        "category": "Linear",
+        "train_time_sec": 0.0025,
+        "inference_time_ms": 0.36,
+        "validation_rmse": 1449.1206,
+        "status": "Linear"
+      },
+      {
+        "mae": 1383.3022,
+        "rmse": 1909.589,
+        "mape": 2.0391,
+        "r2": 0.9732,
+        "id": "M3",
+        "name": "Ridge Regression (alpha=1.0)",
+        "category": "Regularized",
+        "train_time_sec": 0.0015,
+        "inference_time_ms": 0.23,
+        "validation_rmse": 1756.728,
+        "status": "Regularized"
+      },
+      {
+        "mae": 3214.787,
+        "rmse": 5258.7863,
+        "mape": 5.5179,
+        "r2": 0.7966,
+        "id": "M8",
+        "name": "HistGradientBoosting Regressor",
+        "category": "Boosting",
+        "train_time_sec": 0.7349,
+        "inference_time_ms": 4.99,
+        "validation_rmse": 4033.4003,
+        "status": "Boosting"
+      },
+      {
+        "mae": 3049.5977,
+        "rmse": 5341.7713,
+        "mape": 5.3323,
+        "r2": 0.7901,
+        "id": "M7",
+        "name": "Random Forest (validation tuned)",
+        "category": "Tuned",
+        "train_time_sec": 0.3109,
+        "inference_time_ms": 54.58,
+        "validation_rmse": 4864.6287,
+        "status": "Tuned"
+      },
+      {
+        "mae": 3185.6818,
+        "rmse": 5492.7532,
+        "mape": 5.5256,
+        "r2": 0.7781,
+        "id": "M6",
+        "name": "Random Forest (100 trees)",
+        "category": "Ensemble",
+        "train_time_sec": 0.3276,
+        "inference_time_ms": 57.45,
+        "validation_rmse": 5463.8856,
+        "status": "Ensemble"
+      },
+      {
+        "mae": 3255.0302,
+        "rmse": 5607.3119,
+        "mape": 5.6304,
+        "r2": 0.7687,
+        "id": "M9",
+        "name": "ExtraTrees Regressor (150 trees)",
+        "category": "Ensemble",
+        "train_time_sec": 0.3479,
+        "inference_time_ms": 82.49,
+        "validation_rmse": 5089.6631,
+        "status": "Ensemble"
+      },
+      {
+        "mae": 26291.5482,
+        "rmse": 27546.4628,
+        "mape": 38.974,
+        "r2": -4.5811,
+        "id": "M10",
+        "name": "MLP Neural Network (64, 32)",
+        "category": "Neural Net",
+        "train_time_sec": 1.712,
+        "inference_time_ms": 0.59,
+        "validation_rmse": 40564.9759,
+        "status": "Neural Net"
+      }
+    ],
+    "interpretation": "Residual > 0 means underprediction; residual < 0 means overprediction. This is a single chronological BTC holdout, not a trading backtest."
+  }
+}
