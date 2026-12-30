@@ -7,6 +7,8 @@ npx next dev
 
 # BTL — Cryptocurrency Price Prediction
 
+> **Lưu ý về con số điểm trong workbook:** các giá trị `8.75/20` và `4.5/10` đang xuất hiện ở dòng tổng của file `Checklist_KHDLUD_v1 (3).xlsx` chỉ là **điểm giả định/minh họa trong checklist**, không phải điểm thật đã được giảng viên chấm và không đại diện cho kết quả đánh giá chính thức của BTL. Không trích dẫn chúng như điểm dự kiến hay điểm đạt được. Kết quả cuối cùng tùy thuộc giảng viên và minh chứng nộp kèm.
+
 > Tài liệu kiến trúc và quy ước triển khai cho dự án BTL gồm **Next.js frontend** và **Python FastAPI/ML service**.
 >
 > Mục tiêu chất lượng của dự án: hướng tới **trên 9.5/10** theo checklist của giảng viên. Đây là mục tiêu triển khai, không phải cam kết điểm số; mọi tiêu chí phải có minh chứng chạy được và ghi trong báo cáo/demo.
