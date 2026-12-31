@@ -1,4 +1,4 @@
-# Dataset EDA and residual analysis
+﻿# Dataset EDA and residual analysis
 
 Generated from the current cached data and current serving metrics.
 
@@ -6,7 +6,7 @@ Generated from the current cached data and current serving metrics.
 
 - Shape: 9,490 rows × 34 columns; 13 symbols.
 - Coverage: 2024-12-17 to 2026-12-17.
-- Duplicate (symbol, date) rows: 0; missing Close rows: 0.
+- Duplicate (symbol, date) rows: 0; missing Close rows: 0. Calendar date 2026-12-16 is absent for all 13 symbols (730 observations per symbol).
 - Source: Yahoo Finance through yfinance for OHLCV. Kaggle CSV is static metadata, not historical prices.
 - BTC Close: mean $87,460.67; median $86,104.71; std $18,268.11; range $43,018.34–$124,752.53.
 
@@ -35,3 +35,4 @@ Generated from the current cached data and current serving metrics.
 ## Interpretation
 
 The residual series shows both overprediction and underprediction. Large APE dates identify stress windows for qualitative review; they do not prove a cause. Evaluation covers one BTC chronological test window only. It is not evidence of profitable trading or performance across other coins/regimes.
+

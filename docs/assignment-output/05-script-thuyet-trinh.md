@@ -1,53 +1,48 @@
-# Script thuyết trình theo deck Canva mới
+﻿# Kịch bản thuyết trình theo slide Canva
 
-Thời lượng gợi ý: 8–10 phút. Số liệu khớp với `python/artifacts/model_metrics.json` hiện tại. Mỗi mục ghi page FE liên quan để dễ chuyển màn hình khi demo.
+Thời lượng gợi ý: 8–10 phút. Số liệu lấy từ artifact hiện tại. Tag trong ngoặc cho biết page FE có thể mở khi trình bày.
 
-***
-OHLCV là bộ dữ liệu giá và khối lượng giao dịch của một tài sản trong mỗi khoảng thời gian:
-- O — Open: giá mở cửa
-- H — High: giá cao nhất
-- L — Low: giá thấp nhất
-- C — Close: giá đóng cửa
-- V — Volume: khối lượng giao dịch
+## Slide 1 — QuantCrypto: dự báo có kiểm chứng (`/`, `/predict`)
 
+“Đồ án của nhóm là website hỗ trợ xem dữ liệu và dự báo giá đóng cửa crypto. Em sẽ đi từ dữ liệu, cách so mô hình, đến API phục vụ kết quả. Mục tiêu là công cụ tham khảo học thuật, không tự đặt lệnh và không cam kết lợi nhuận.”
 
-## Slide 1 — QuantCrypto Research Lab (FE page: Dashboard `/`)
+## Slide 2 — Website: 6 route, 1 luồng (route map FE)
 
-“Em xin trình bày QuantCrypto Research Lab, website hỗ trợ phân tích và dự báo giá cryptocurrency. Phạm vi mô hình hiện tại là giá đóng cửa BTC ngày kế tiếp, ký hiệu Close tại thời điểm t cộng một. Frontend xây dựng bằng Next.js, còn dữ liệu, feature và suy luận nằm ở FastAPI. Website hỗ trợ nhà phân tích tham khảo kết quả, không tự động giao dịch.”
+“Frontend Next.js có sáu page chính. Overview giúp nhìn nhanh thị trường; Explorer và Historical phục vụ tra cứu coin và lịch sử; Predict cho chọn coin, mô hình và số ngày dự báo; Models so sánh metrics; About giải thích dữ liệu và phương pháp. Phần trình bày sau tập trung vào backend tạo ra kết quả cho các page này.”
 
-## Slide 2 — Web app: từ tổng quan đến quyết định (FE page: Dashboard, Explorer, Predict, Models)
+## Slide 3 — EDA: dữ liệu trước mô hình (`/historical`, `/about`)
 
-“Luồng bắt đầu từ Dashboard để xem snapshot thị trường. Explorer và Historical giúp xem các coin cùng chuỗi OHLCV. Trang Predict nhận lựa chọn coin, model và horizon; mỗi coin trong danh sách có scaler/model riêng. Trang Models trình bày các chỉ số đánh giá. Cache hiện có 13 symbol được train độc lập.”
+“Cache hiện có 9.490 dòng, 34 cột và 13 symbol, bao phủ từ 17 tháng 12 năm 2024 đến 17 tháng 12 năm 2026. Không thấy cặp symbol-ngày trùng và không thiếu giá Close trong các dòng hiện có. Ngày 16 tháng 12 năm 2026 bị khuyết ở cả 13 symbol. Giá lịch sử được lấy qua yfinance từ Yahoo Finance; file Kaggle dùng làm metadata tham chiếu, không phải nguồn chuỗi giá để train.”
 
-## Slide 3 — Data audit (FE page: Historical, About)
+## Slide 4 — Feature và target (`/predict`)
 
-“CSV Kaggle có 83 dòng và 14 cột metadata, không có chuỗi giá theo thời gian. Pipeline dùng Yahoo Finance qua yfinance để lấy OHLCV. Cache hiện có 9.490 dòng, 34 cột và 13 symbol. Hai nguồn có vai trò khác nhau: Kaggle mô tả tài sản, còn chuỗi OHLCV đến từ Yahoo Finance. Mỗi symbol cache có model train riêng.”
+“Mỗi coin được xử lý riêng. Từ chuỗi Close, backend tạo 14 mức giá trễ, các SMA và EMA, RSI, Bollinger width, log return và volatility 30 ngày, tổng cộng 24 feature. Nhãn là Close của ngày kế tiếp. Tại mỗi thời điểm, feature chỉ dùng dữ liệu đã biết trước thời điểm dự báo.”
 
-## Slide 4 — Label và feature pipeline (FE page: Predict)
+## Slide 5 — Validation trước, test sau (`/models`)
 
-“Nhãn cần dự đoán là Close của phiên kế tiếp, Close tại t cộng một. Feature gồm giá trễ từ 1 đến 14 ngày, SMA, EMA, RSI, Bollinger width, log return và volatility 30 ngày. Feature ở thời điểm t chỉ dùng dữ liệu đã quan sát đến t, tránh nhìn trước target.”
+“Dữ liệu được chia theo thứ tự thời gian, không xáo trộn: 60 phần trăm train, 20 validation và 20 test. Riêng BTC là 419, 140 và 140 mẫu. Scaler chỉ fit trên train khi chọn mô hình. Sau khi chọn xong mới fit lại trên train cộng validation; test cuối cùng giữ riêng để báo cáo.”
 
-## Slide 5 — Validation trước, test sau (FE page: Models)
+## Slide 6 — Mười cấu hình và siêu tham số (`/models`)
 
-“Dữ liệu được chia theo thời gian, không xáo trộn: 419 dòng train đến ngày 10 tháng 3 năm 2026, 140 dòng validation đến ngày 28 tháng 7, và 140 dòng test từ ngày 29 tháng 7 đến 15 tháng 12. Scaler fit trên train khi chọn tham số; sau đó fit lại trên train cộng validation trước khi đánh giá test và lưu serving model. Mô hình được chọn theo RMSE validation, còn test là phần đánh giá cuối.”
+“Nhóm so sánh M1 đến M10: persistence baseline, OLS, Ridge và Lasso, hai cấu hình Random Forest, HistGradientBoosting, ExtraTrees và MLP. Ví dụ, Ridge thay alpha; Random Forest thay số cây, độ sâu và số mẫu tối thiểu ở lá; boosting thay số vòng lặp và learning rate. Các mô hình ngẫu nhiên cố định seed 42 để tái lập.”
 
-## Slide 6 — Tuning có kiểm soát (FE page: Models)
+## Slide 7 — Chọn bằng validation (`/models`)
 
-“Với Ridge, em thử năm giá trị alpha và chọn alpha bằng 0,01. RMSE validation là 1.386,14 đô la, RMSE test là 1.730,17. Với Random Forest, em thử 18 tổ hợp của số cây, độ sâu và số mẫu lá; cấu hình được chọn là 100 cây, depth 8, min samples leaf 5. M1 Persistence có RMSE validation thấp nhất, 1.314,03, nên được chọn làm model phục vụ. Việc lựa chọn không dựa vào test.”
+“Quy tắc chọn là RMSE thấp nhất trên validation cho từng coin, không chọn theo test. Kết quả hiện tại là M1 persistence được chọn ở cả 13 coin. Điều đó có nghĩa các mô hình học chưa vượt baseline trong snapshot này; vì vậy baseline cần được giữ làm chuẩn và kết quả phải được trình bày đúng như artifact.”
 
-## Slide 7 — So sánh model trên test (FE page: Models)
+## Slide 8 — Metrics và residual (`/models`)
 
-“Trên cùng 140 điểm test, M1 Persistence có MAE 1.178,92 đô la, RMSE 1.802,63 và MAPE 1,7618 phần trăm. M4 Ridge alpha 0,01 có RMSE test thấp nhất, 1.730,17; MAE là 1.187,05. Tuy vậy M1 đã được chọn theo validation RMSE, không đổi lựa chọn sau khi nhìn test. Đây là ví dụ vì sao cần phân biệt model selection và kết quả test. MLP có MAPE gần 39 phần trăm, R bình phương âm, và chưa hội tụ trong giới hạn 500 vòng lặp.”
+“Trên test BTC 140 ngày, M1 có MAE 1.178,92 đô, RMSE 1.802,63 đô, MAPE 1,7618 phần trăm và R bình phương 0,9761. Residual là thực tế trừ dự báo; trung bình âm 134,94 đô. APE percentile 95 là 6,311 phần trăm. R bình phương cao không đồng nghĩa dự báo luôn chính xác hoặc có thể giao dịch sinh lời, nên cần đọc thêm sai số và các ngày biến động.”
 
-## Slide 8 — EDA và residual diagnostics (FE page: Models)
+## Slide 9 — Serving bundle và API (`/predict`)
 
-“Residual chart hiện tập trung vào BTC, dùng toàn bộ 140 ngày test. Residual là actual trừ predicted; trung bình âm 134,94 đô la, nghĩa là dự báo cao hơn giá thực nhẹ trên trung bình. APE percentile 95 là 6,31 phần trăm. Mỗi coin có metrics riêng ở API; không suy rộng kết luận BTC sang coin khác.”
+“Train chạy offline, tạo metrics JSON và bundle model theo coin. Khi nhận request, FastAPI chọn symbol và model ID, tạo feature từ lịch sử, rồi dự báo đệ quy theo horizon từ một đến 30 ngày. Response chứa giá mục tiêu, mức thay đổi, dữ liệu chart và lịch theo ngày. Request không tự train model.”
 
-## Slide 9 — Serving và nghiệp vụ (FE page: Predict)
+## Slide 10 — Production check và kết luận (`/predict`, Backend/API)
 
-“Khi người dùng gửi request, FastAPI nạp model bundle và scaler đã khớp với metrics mới. Backend tạo feature từ lịch sử quan sát, dự báo bước kế tiếp rồi đưa kết quả trở lại chuỗi để tạo feature cho bước sau. Vì vậy dự báo 7 hoặc 30 ngày là recursive và sai số có thể tích lũy. Nhà phân tích đọc dự báo cùng lịch sử và các chỉ số; hệ thống không tự đặt lệnh và chưa ước lượng prediction interval.”
+“Local API đã được kiểm, nhưng production hiện chưa ổn: `/api/predict` trên Vercel trả 503. Log chỉ ra artifact được tạo với scikit-learn 1.9.1 còn runtime là 1.10.0, gây lỗi khi nạp pickle. Vì vậy cần deploy lại đúng dependency và bundle, sau đó kiểm tra health, metrics và predict với nhiều coin. Kết luận chuyên môn là pipeline đã có đủ bước và benchmark, nhưng production chỉ được xác nhận sau smoke test thành công.”
 
-## Slide 10 — Kiến trúc và kết luận (FE page: About, Models)
+### Câu chốt
 
-“Luồng tổng thể là Next.js gọi FastAPI; FastAPI chọn bundle theo symbol từ cache và model artifacts. Với BTC, M1 thắng validation, còn M4 có RMSE test thấp nhất; mỗi metric cho góc nhìn khác nhau. Các coin khác có kết quả riêng. Đánh giá vẫn chỉ là một cửa sổ test theo coin, MLP còn cảnh báo hội tụ, và đây chưa phải bằng chứng cho ứng dụng trading. Video demo 5 đến 10 phút em sẽ quay riêng.”
+“Nhóm ưu tiên đánh giá theo thời gian và so với baseline. Kết quả hiện tại cho thấy M1 là lựa chọn validation tốt nhất; đây là kết luận có phạm vi trên dữ liệu và cửa sổ test đang dùng, không phải cam kết cho tương lai.”
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AskAiWidget } from "@/components/AskAiWidget";
+import { QRCodeSVG } from "qrcode.react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: LayoutGrid },
@@ -106,28 +107,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        {/* Bottom Dataset Card */}
-        <div className="p-3">
-          <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3 text-xs space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold tracking-wider text-[10px] text-[#64748b] uppercase">
-                Dataset
-              </span>
-              <span className="w-2 h-2 rounded-full bg-[#10b981]" title="Connected" />
-            </div>
-            <div className="font-semibold text-[#0f172a]">Forecasting Top Cryptocurrencies</div>
-            <div className="flex justify-between text-[#64748b]">
-              <span>Source</span>
-              <span className="font-mono text-[#0f172a]">Kaggle · vbmokin</span>
-            </div>
-            <div className="flex justify-between text-[#64748b]">
-              <span>Coverage</span>
-              <span className="font-mono text-[#0f172a]">13+ Assets</span>
-            </div>
-            <div className="flex justify-between text-[#64748b]">
-              <span>Window</span>
-              <span className="font-mono text-[#0f172a]">2Y Daily OHLCV</span>
-            </div>
+        {/* Quick links: three compact QR codes stay visible without sidebar scrolling. */}
+        <div className="px-3 pb-3 pt-2">
+          <div className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">
+            Project links
+          </div>
+          <div className="space-y-2">
+            {[
+              { label: "Live website", url: "https://khdl-group39.vercel.app/", hint: "Open app" },
+              { label: "Source code", url: "https://github.com/ng-minhlong/BTL_KHDL_Predict_price_of_cryptocurrency", hint: "GitHub repo" },
+              { label: "Demo video", url: "https://drive.google.com/drive/folders/1uq3TjXOmL2aj4aDD4ZymOeE21vT5oiaz?usp=sharing", hint: "Google Drive" },
+            ].map((item) => (
+              <a key={item.label} href={item.url} target="_blank" rel="noreferrer"
+                className="flex items-center gap-2.5 rounded-lg border border-[#e2e8f0] bg-white p-1.5 transition-colors hover:border-[#bfdbfe] hover:bg-[#f8fafc]"
+                aria-label={`${item.label}: ${item.url}`}>
+                <span className="shrink-0 rounded-md bg-white p-0.5">
+                  <QRCodeSVG value={item.url} size={54} level="M" includeMargin={false} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[11px] font-semibold text-[#0f172a]">{item.label}</span>
+                  <span className="block text-[10px] text-[#64748b]">{item.hint}</span>
+                </span>
+              </a>
+            ))}
           </div>
         </div>
       </aside>
@@ -177,3 +179,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+
+
