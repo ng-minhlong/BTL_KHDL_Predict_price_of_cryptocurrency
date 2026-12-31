@@ -7,7 +7,7 @@
 - [Script thuyết trình theo slide](05-script-thuyet-trinh.md)
 - [Kịch bản video demo website E2E cho Muse](06-script-video-demo-web.md)
 - [Tóm tắt luồng Python backend: dữ liệu → train → predict](07-python-backend-flow.md)
-- [Slide Canva 10 trang — công nghệ, metrics sau retrain](https://canva.link/27ula17wmic891l)
+- [Slide Canva 10 trang — light tech, metrics hiện tại](https://canva.link/au5yc9e955ddzm5)
 
 ## Artifact kiểm tra mới
 
@@ -20,3 +20,4 @@
 ## Trạng thái đánh giá
 
 Con số 8,75/20 (4,5/10) trong workbook là điểm giả định/minh họa, không phải điểm thật. Artifact hiện có 13 coin, mỗi coin được so 10 cấu hình; validation chọn M1 cho cả 13. Local API từng trả predict 200 cho các coin đã train. Production `/api/predict` hiện trả 503 do lỗi tương thích sklearn khi nạp pickle; chưa xác nhận deploy thành công. Deck Canva và script được cập nhật theo metrics này; video demo chưa tạo.
+
