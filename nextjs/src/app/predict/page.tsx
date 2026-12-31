@@ -14,24 +14,23 @@ import { Play } from "lucide-react";
 import { fetchApi, PredictResponse } from "@/lib/api";
 
 const MODELS = [
-  { id: "M5", name: "Lasso Regression (Best)" },
+  { id: "M5", name: "Lasso Regression (alpha=0.01)" },
   { id: "M3", name: "Ridge Regression (alpha=1.0)" },
-  { id: "M4", name: "Ridge Tuned (alpha=10.0)" },
+  { id: "M4", name: "Ridge Tuned (alpha=0.01)" },
   { id: "M2", name: "Linear Regression (OLS)" },
   { id: "M6", name: "Random Forest (100 trees)" },
-  { id: "M7", name: "Random Forest Tuned (200 trees)" },
+  { id: "M7", name: "Random Forest Tuned (100 trees, depth 8)" },
   { id: "M8", name: "HistGradientBoosting" },
   { id: "M9", name: "ExtraTrees Regressor" },
   { id: "M10", name: "MLP Neural Network" },
   { id: "M1", name: "Persistence Baseline" },
 ];
 
-// The current serialized models and evaluation artifact were trained on BTC only.
-const SYMBOLS = ["BTC"];
+const SYMBOLS = ["ADA", "ATOM", "AVAX", "BNB", "BTC", "DOGE", "DOT", "ETH", "LINK", "LTC", "SHIB", "SOL", "XRP"];
 
 export default function PredictPage() {
   const [symbol, setSymbol] = useState("BTC");
-  const [modelId, setModelId] = useState("M5");
+  const [modelId, setModelId] = useState("M1");
   const [horizon, setHorizon] = useState<1 | 7 | 30>(7);
   const [windowDays, setWindowDays] = useState(180);
   const [data, setData] = useState<PredictResponse | null>(null);
@@ -67,7 +66,7 @@ export default function PredictPage() {
         <div className="lg:col-span-4 bg-white rounded-xl border border-[#e2e8f0] p-5 space-y-4 h-fit">
           <div>
             <h2 className="text-base font-bold">Forecast Configuration</h2>
-            <p className="text-xs text-[#64748b]">BTC next-day model, recursively extended to the selected horizon</p>
+            <p className="text-xs text-[#64748b]">Per-asset model, recursively extended to the selected horizon</p>
           </div>
 
           <div className="space-y-1.5">

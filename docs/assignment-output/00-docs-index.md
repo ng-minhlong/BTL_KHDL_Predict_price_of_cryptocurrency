@@ -5,7 +5,8 @@
 - [Câu hỏi giảng viên có thể hỏi](03-cau-hoi-thuong-gap.md)
 - [Tài liệu handoff cho agent mới](04-agent-handoff.md)
 - [Script thuyết trình theo slide](05-script-thuyet-trinh.md)
-- [Slide Canva 10 trang — bản cập nhật có tuning validation](https://canva.link/iacmo93sxrfnxgi)
+- [Kịch bản video demo website E2E cho Muse](06-script-video-demo-web.md)
+- [Slide Canva 10 trang — công nghệ, metrics sau retrain](https://canva.link/27ula17wmic891l)
 
 ## Artifact kiểm tra mới
 
@@ -17,5 +18,5 @@
 
 ## Trạng thái đánh giá
 
-Workbook đang tick 8,75/20 và hiển thị 4,5/10. Sau rà soát, chưa đủ bằng chứng để nói bài đạt ≥9/10. Các chỉnh sửa code đã cải thiện tính đúng của forecast, nhưng chưa bổ sung validation-based hyperparameter tuning, báo cáo EDA đầy đủ hay video demo. Không tạo video theo yêu cầu hiện tại.
+Con số 8,75/20 (4,5/10) trong workbook là điểm giả định/minh họa, không phải điểm thật. Đã train độc lập 13 symbol theo split 60/20/20; API local predict 200 cho cả 13 symbol, Excel có tab best model từng coin. Production Vercel cần deploy lại code và `models.pkl` mới. Deck Canva trước thay đổi này còn BTC-only nên cần tạo/cập nhật deck sau khi xác nhận deploy. Điểm ≥9 do giảng viên chấm; video demo chưa tạo.
 

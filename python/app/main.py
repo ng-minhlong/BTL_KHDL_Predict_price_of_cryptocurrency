@@ -1,6 +1,7 @@
 import json
 import os
 import pickle
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
@@ -74,6 +75,7 @@ def load_data() -> pd.DataFrame:
     return pd.read_csv(DATA_PATH)
 
 
+@lru_cache(maxsize=1)
 def load_metrics() -> dict:
     if not METRICS_PATH.exists():
         raise HTTPException(status_code=503, detail="Model metrics not found.")
@@ -81,6 +83,7 @@ def load_metrics() -> dict:
         return json.load(f)
 
 
+@lru_cache(maxsize=1)
 def load_models_bundle() -> dict:
     if not MODELS_PATH.exists():
         raise HTTPException(status_code=503, detail="Trained models not found.")
@@ -266,8 +269,12 @@ def get_coin_history(symbol: str, days: int = Query(default=90, ge=7, le=365)):
 
 
 @app.get("/api/models/performance")
-def get_model_performance():
-    return load_metrics()
+def get_model_performance(symbol: str = Query(default="BTC")):
+    metrics = load_metrics()
+    symbol = symbol.upper()
+    if symbol not in metrics.get("by_symbol", {}):
+        raise HTTPException(status_code=404, detail=f"No trained model metrics for {symbol}")
+    return metrics["by_symbol"][symbol]
 
 
 @app.post("/api/predict")
@@ -277,23 +284,21 @@ def predict_price(req: PredictRequest):
     bundle = load_models_bundle()
 
     sym = req.symbol.upper()
-    if sym != "BTC":
-        raise HTTPException(
-            status_code=422,
-            detail="The persisted model bundle and evaluation metrics were trained for BTC only. Select BTC to avoid applying a BTC model to another asset.",
-        )
     sub = df[df["Symbol"] == sym].sort_values("Date").reset_index(drop=True)
     if sub.empty:
         raise HTTPException(status_code=404, detail=f"Symbol {sym} not found")
 
-    feature_cols = bundle["feature_cols"]
-    # The newest row has no future target by definition; retain it when its
-    # observed forecast features are complete instead of dropping it wholesale.
+    symbol_metrics = metrics.get("by_symbol", {}).get(sym)
+    symbol_bundle = bundle.get("models_by_symbol", {}).get(sym)
+    if not symbol_metrics or not symbol_bundle:
+        raise HTTPException(status_code=404, detail=f"No trained prediction model is available for {sym}")
+    feature_cols = symbol_bundle["feature_cols"]
+    # The newest row has no future target by definition; retain it if features are complete.
     sub = sub.dropna(subset=feature_cols).reset_index(drop=True)
-    scaler = bundle["scaler"]
-    models = bundle["models"]
+    scaler = symbol_bundle["scaler"]
+    models = symbol_bundle["models"]
 
-    model_info = next((m for m in metrics["models"] if m["id"] == req.model_id), None)
+    model_info = next((m for m in symbol_metrics["models"] if m["id"] == req.model_id), None)
     if not model_info:
         raise HTTPException(status_code=400, detail=f"Unknown model_id {req.model_id}")
 

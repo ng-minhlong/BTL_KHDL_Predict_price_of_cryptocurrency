@@ -239,6 +239,10 @@ Dự án chỉ được coi là hoàn tất khi:
 
 ## 13. Hướng dẫn chạy
 
+### Model theo từng cryptocurrency
+
+`python/pipeline/train_multi_coin.py` train độc lập từng symbol có trong `python/data/crypto_ohlcv.csv`; mỗi symbol được chia theo thời gian 60/20/20, chọn model theo validation RMSE và lưu scaler/model/metrics riêng. Cache hiện có 13 symbol. `POST /api/predict` chọn bundle bằng `symbol`, còn `GET /api/models/performance?symbol=ETH` trả kết quả coin tương ứng. Không train trong request của người dùng.
+
 Lệnh chạy cụ thể phụ thuộc cấu trúc và dependency thực tế trong hai thư mục. Coding agent phải kiểm tra script/config hiện có rồi ghi lệnh chính xác vào:
 
 - `nextjs/docs/PLAN.md` hoặc README riêng của Next.js.

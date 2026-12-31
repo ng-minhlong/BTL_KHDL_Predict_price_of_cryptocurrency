@@ -62,6 +62,30 @@ ws.page_setup.orientation = "landscape"
 ws.page_setup.fitToWidth = 1
 ws.page_setup.fitToHeight = 0
 ws.print_title_rows = "1:1"
+
+if metrics.get("by_symbol"):
+    ws2 = wb.create_sheet("Best model by coin")
+    ws2.append(["Symbol", "Selected model", "Selection basis", "Validation RMSE", "Test MAE", "Test RMSE", "Test MAPE (%)", "Test R²", "Train / validation / test rows"])
+    for symbol, payload in sorted(metrics["by_symbol"].items()):
+        best = next(m for m in payload["models"] if m["id"] == payload["best_model_id"])
+        ws2.append([symbol, f"{best['id']} · {best['name']}", "Lowest validation RMSE", best["validation_rmse"], best["mae"], best["rmse"], best["mape"], best["r2"],
+                    f"{payload['split']['train_rows']} / {payload['split']['validation_rows']} / {payload['split']['test_rows']}"])
+    ws2.freeze_panes = "A2"
+    ws2.auto_filter.ref = f"A1:I{ws2.max_row}"
+    ws2.sheet_view.showGridLines = False
+    for i, width in enumerate([12, 42, 24, 18, 18, 18, 18, 14, 28], 1):
+        ws2.column_dimensions[get_column_letter(i)].width = width
+    for cell in ws2[1]:
+        cell.fill = PatternFill("solid", fgColor=navy)
+        cell.font = Font(color="FFFFFF", bold=True, size=10)
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    for row in ws2.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if row[0].row % 2 == 0:
+                cell.fill = PatternFill("solid", fgColor="F1F6F8")
+    ws2.row_dimensions[1].height = 32
+
 OUT.parent.mkdir(parents=True, exist_ok=True)
 wb.save(OUT)
 print(OUT)

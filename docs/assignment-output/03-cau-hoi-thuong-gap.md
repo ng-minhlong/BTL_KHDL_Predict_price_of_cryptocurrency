@@ -9,10 +9,10 @@ CSV Kaggle này có 83 coin và 14 trường metadata nhưng không có timestam
 Giá đóng cửa ngày kế tiếp: `Close_(t+1)`. Feature tại ngày t chỉ dùng thông tin đã có tới ngày t. Hàng cuối không có target và các hàng đầu thiếu lag/rolling bị loại.
 
 **Tại sao dùng split theo thời gian?**  
-Dữ liệu tương lai phải không lọt vào train. Serving artifact cũ giữ thứ tự ngày, dùng 80% train và 20% test. Nó chọn best theo RMSE test nên có selection bias. Thí nghiệm tuning riêng đã dùng chia tuần tự 60/20/20, chọn tham số trên validation và đánh giá test cuối.
+Dữ liệu tương lai phải không lọt vào train. Serving hiện hành chia tuần tự 60/20/20. Scaler fit trên train để so validation; sau khi chọn cấu hình, scaler/model fit lại trên train+validation và test cuối chỉ dùng đánh giá.
 
 **Có leakage không?**  
-Lag/rolling features chỉ dùng quá khứ, target shift(-1), scaler fit trên phần fit. Serving artifact cũ chọn model bằng test, có selection bias. Thí nghiệm tuning riêng tách validation, nhưng chưa thay bundle đang chạy website.
+Lag/rolling features chỉ dùng quá khứ, target shift(-1). Model được chọn theo validation RMSE, không theo test. Serving bundle mới được tạo lại theo protocol này.
 
 ## Mô hình và chỉ số
 
@@ -20,13 +20,13 @@ Lag/rolling features chỉ dùng quá khứ, target shift(-1), scaler fit trên 
 Crypto daily close thường có tính liên tục ngắn hạn. Dự báo ngày mai bằng close hôm nay là chuẩn tối thiểu; mô hình phức tạp chỉ có giá trị nếu cải thiện rõ trên cùng tập test.
 
 **Mô hình tốt nhất là mô hình nào?**  
-Theo RMSE, M5 Lasso có RMSE 1,730.62 USD, MAPE 1.7926%. Nhưng persistence M1 tốt hơn theo MAE (1,178.92 so với 1,199.26) và MAPE (1.7618% so với 1.7926%). Kết luận phụ thuộc metric, chưa có một mô hình thắng tất cả.
+M1 Persistence được chọn theo validation RMSE 1,314.03. Trên test, M4 Ridge alpha 0.01 có RMSE thấp nhất 1,730.17; M1 có MAE thấp hơn (1,178.92 so với 1,187.05) và MAPE thấp hơn (1.7618% so với 1.7626%). Không đổi lựa chọn dựa trên test.
 
 **M10 có R² âm nghĩa là gì?**  
 Trên test, MLP kém hơn dự báo bằng trung bình mục tiêu; lỗi RMSE rất lớn. Đây là dấu hiệu không phù hợp cấu hình/dữ liệu hiện tại, không nên giấu hay chọn làm best model.
 
 **Các siêu tham số đã tối ưu thế nào?**  
-Đã có thí nghiệm riêng trong `python/artifacts/tuning_report.json`: Ridge thử alpha 0.01, 0.1, 1, 10, 100; Random Forest thử 18 tổ hợp từ 100/200 cây, depth 8/12/16, leaf 1/3/5. Chọn theo validation RMSE rồi đánh giá test. Ridge chọn alpha 0.01 (validation RMSE 1,386.14; test RMSE 1,730.17); RF chọn 100 cây, depth 8, leaf 5 (validation RMSE 4,864.63; test RMSE 5,341.77). Đây là báo cáo độc lập, chưa nạp vào serving bundle; metrics trang Models vẫn là artifact cũ.
+Pipeline serving hiện đã dùng kết quả tuning: Ridge alpha 0.01 từ 5 alpha; Random Forest 100 cây, depth 8, leaf 5 từ 18 tổ hợp. M1 Persistence được chọn làm serving model theo validation RMSE 1,314.03. Test: M1 RMSE 1,802.63; Ridge M4 RMSE 1,730.17 nhưng không đổi model sau khi nhìn test.
 
 **Vì sao không khẳng định ứng dụng giao dịch?**  
 Đánh giá chỉ gồm BTC và một holdout cuối, không tính phí/gap/slippage, không đo drawdown chiến lược, không có prediction interval và không kiểm định qua các chế độ thị trường. Kết quả chỉ phù hợp tham khảo/nghiên cứu.

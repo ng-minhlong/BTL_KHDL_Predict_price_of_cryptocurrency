@@ -1,0 +1,93 @@
+[
+  {
+    "symbol": "ADA",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.0071,
+    "test_rmse": 0.0078,
+    "test_rows": 140
+  },
+  {
+    "symbol": "ATOM",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.0506,
+    "test_rmse": 0.0631,
+    "test_rows": 140
+  },
+  {
+    "symbol": "AVAX",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.2452,
+    "test_rmse": 0.3586,
+    "test_rows": 140
+  },
+  {
+    "symbol": "BNB",
+    "best_model_id": "M1",
+    "best_validation_rmse": 12.4786,
+    "test_rmse": 16.9714,
+    "test_rows": 140
+  },
+  {
+    "symbol": "BTC",
+    "best_model_id": "M1",
+    "best_validation_rmse": 1314.0256,
+    "test_rmse": 1802.6306,
+    "test_rows": 140
+  },
+  {
+    "symbol": "DOGE",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.0022,
+    "test_rmse": 0.0028,
+    "test_rows": 140
+  },
+  {
+    "symbol": "DOT",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.0365,
+    "test_rmse": 0.0429,
+    "test_rows": 140
+  },
+  {
+    "symbol": "ETH",
+    "best_model_id": "M1",
+    "best_validation_rmse": 53.7476,
+    "test_rmse": 64.6603,
+    "test_rows": 140
+  },
+  {
+    "symbol": "LINK",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.2333,
+    "test_rmse": 0.4176,
+    "test_rows": 140
+  },
+  {
+    "symbol": "LTC",
+    "best_model_id": "M1",
+    "best_validation_rmse": 1.0239,
+    "test_rmse": 1.8122,
+    "test_rows": 140
+  },
+  {
+    "symbol": "SHIB",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.0,
+    "test_rmse": 0.0,
+    "test_rows": 110
+  },
+  {
+    "symbol": "SOL",
+    "best_model_id": "M1",
+    "best_validation_rmse": 2.2022,
+    "test_rmse": 2.9627,
+    "test_rows": 140
+  },
+  {
+    "symbol": "XRP",
+    "best_model_id": "M1",
+    "best_validation_rmse": 0.0285,
+    "test_rmse": 0.0436,
+    "test_rows": 140
+  }
+]

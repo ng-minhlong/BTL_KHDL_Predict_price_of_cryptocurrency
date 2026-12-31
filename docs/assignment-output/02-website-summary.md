@@ -8,7 +8,7 @@ Website dùng Next.js làm giao diện, gọi Python FastAPI để lấy dữ li
 |---|---|---|
 | `/` Dashboard | Tổng quan thị trường từ `/api/overview` | Số coin, vốn hóa tổng, lợi suất ngày trung bình/độ lệch, coin tăng mạnh nhất, chỉ số giá chuẩn hóa Base 100 và bảng tín hiệu thị trường. |
 | `/explorer` | Khám phá coin | Danh sách coin và các chỉ số/diễn biến của từng tài sản; liên kết sang dữ liệu chi tiết. |
-| `/predict` | Tạo dự báo | Chọn mô hình, horizon 1/7/30 ngày và cửa sổ; xem giá quan sát cuối, giá dự báo, thay đổi kỳ vọng, đường dự báo và bảng lịch từng ngày. **Sau khi rà soát, trang giới hạn symbol BTC vì bundle hiện chỉ được huấn luyện/đánh giá trên BTC.** Dự báo nhiều bước là recursive, điểm dự báo trước trở thành đầu vào bước sau. |
+| `/predict` | Tạo dự báo | Chọn một trong 13 symbol đã train riêng, model và horizon 1/7/30 ngày; xem giá observaton, target, thay đổi kỳ vọng, chart và schedule. Mỗi symbol có scaler/model bundle và metrics riêng. Dự báo nhiều bước là recursive. |
 | `/models` | Đánh giá mô hình | Bảng so sánh 10 mô hình theo MAE/RMSE/MAPE/R² và các biểu đồ actual-vs-predicted, residual/APE nếu artifact có dữ liệu. Kết quả metric hiện tại chỉ cho BTC trên một holdout theo thời gian. |
 | `/historical` | Tra cứu OHLCV | Lọc symbol/khoảng ngày, phân trang bảng Open/High/Low/Close/Volume. |
 | `/about` | Giới thiệu phương pháp | Mô tả dự án, nguồn dữ liệu và cách tiếp cận. |
@@ -37,9 +37,11 @@ Website dùng Next.js làm giao diện, gọi Python FastAPI để lấy dữ li
 
 ## Giới hạn cần nói khi trình bày
 
-- Cache hiện có 15 symbol, 9.490 dòng; mô hình chỉ train BTC. API dự báo đã được chỉnh để từ chối symbol khác thay vì dùng nhầm mô hình BTC.
+- Cache có 13 symbol thực tế, 9.490 dòng × 34 cột. Đã train độc lập cả 13 symbol. API chỉ nhận symbol có model artifact tương ứng.
 - `window_days` hiện là tham số API nhưng chưa tác động đến dữ liệu huấn luyện/inference.
 - `models.pkl` lưu scaler và model; không lưu M1 vì baseline được tính bằng giá gần nhất.
+- Mỗi symbol dùng split thời gian 60/20/20, chọn model theo validation RMSE, fit lại scaler/model trên train+validation rồi đánh giá trên test. `GET /api/models/performance?symbol=...` trả metrics tương ứng.
+- EDA/residual report đầy đủ 140 test points nằm trong `python/artifacts/eda-residual-analysis.md` và `btc_test_residuals.csv`.
 - Source Yahoo Finance qua `yfinance` có thể thay đổi khả năng truy xuất/lịch sử; artifact hiện tại là snapshot.
 - Auth flow có route/UI nhưng cần cấu hình Neon/Resend và xác minh hoạt động trong môi trường có secrets trước khi tuyên bố production-ready.
 

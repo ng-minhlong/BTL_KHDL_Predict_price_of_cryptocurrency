@@ -13,7 +13,7 @@ Workbook chỉ có sheet `Nhóm 01 người`. Điểm tích sẵn 8.75/20 (workb
 ## Dữ liệu
 
 - Raw: `dataset/about_top_cryptocurrencies_1B_information.csv`, delimiter `;`, shape 83 x 14, metadata tĩnh: name/code/price/market_cap/supply/chain/project fields; không có time series.
-- Pipeline bổ sung daily OHLCV Yahoo Finance (yfinance) cho TOP_SYMBOLS 15 coin, mã `<SYM>-USD`, period 2y. Cache hiện tại `python/data/crypto_ohlcv.csv`, 9,490 rows x 34 columns. `MarketCap` lấy từ metadata snapshot; OHLCV do Yahoo trả.
+- Pipeline cấu hình TOP_SYMBOLS 15 mã, nhưng cache hiện có 13 symbol; Yahoo Finance/yfinance OHLCV `python/data/crypto_ohlcv.csv` là 9,490 rows × 34 columns. `MarketCap` lấy từ metadata snapshot; OHLCV do Yahoo trả.
 - Raw giữ riêng; cache/artifact là dữ liệu phái sinh. Cần ghi ngày truy xuất/provenance và audit duplicates/missing/range.
 - Có dependency yfinance nhưng không ghi version lock cụ thể.
 
@@ -58,11 +58,13 @@ Run from `BTL/nextjs`: `npx next dev`. Routes: `/` dashboard, `/explorer`, `/pre
 
 Auth UI and Better Auth source exist. Neon/Resend external credentials must be present and flows tested before claiming fully operational. `.env.local`/`.env.production` files exist: do not read, copy, or reveal values. `.env.example` is safe placeholder config.
 
-## Separate validation tuning experiment
+> **State update:** current prediction supports all 13 symbols in cache. Sections below that describe the earlier BTC-only API are historical; use this update and the current code/artifacts as truth.
+
+## Validation tuning integrated into serving (current)
 
 Run from `BTL/python`: `python pipeline/tune_hyperparameters.py`. It uses cached BTC data and chronological 60/20/20 split; the scaler is fitted on train for validation search, then train+validation for final test. Ridge grid `{0.01, 0.1, 1, 10, 100}` selected alpha `0.01` (validation RMSE 1386.1426; final test RMSE 1730.1701, MAE 1187.0490, MAPE 1.7626%, R² .9780). Random Forest grid has 18 combinations over trees `{100,200}`, depth `{8,12,16}`, leaf `{1,3,5}`; chosen `{100,8,5}` (validation RMSE 4864.6287; final test RMSE 5341.7713, MAE 3049.5977, MAPE 5.3323%, R² .7901). Full report is `python/artifacts/tuning_report.json`.
 
-This is separate from serving and does not overwrite `model_metrics.json` or `models.pkl`; never present it as the website's current model bundle. Integrate only after regenerating all serving metrics under one consistent protocol.
+Each of the 13 cached symbols has an independently trained 10-model bundle and metrics, using chronological 60/20/20 split and validation-RMSE selection. M4/M7 use selected configurations. `model_metrics.json` and `models.pkl` were regenerated as per-symbol artifacts. The older standalone tuning report is supplemental evidence.
 
 ## Key corrections / next steps
 
@@ -80,6 +82,7 @@ This is separate from serving and does not overwrite `model_metrics.json` or `mo
 - FastAPI TestClient: `/health` 200; `/api/predict` BTC 200; `/api/predict` ETH 422 as expected.
 - Next.js production `node node_modules/next/dist/bin/next build`: compile, lint/type validation, static generation, and build traces completed; all listed routes were generated.
 - `npm run build` is not configured in this package; invoke Next CLI directly or add a build script as a separate change.
-- The serving training pipeline was not rerun; existing serving metrics remain unchanged. Separate hyperparameter search ran and saved `tuning_report.json`.
+- The serving training pipeline was rerun with train/validation/test 60/20/20. It selected M1 by validation RMSE and regenerated both serving artifacts.
+- EDA/residual analysis covers all 140 test points; outputs: `artifacts/eda-residual-analysis.md`, `eda_residual_report.json`, `btc_test_residuals.csv`, and `dataset_profile_by_symbol.csv`.
 - No auth integration test with external services was performed.
 

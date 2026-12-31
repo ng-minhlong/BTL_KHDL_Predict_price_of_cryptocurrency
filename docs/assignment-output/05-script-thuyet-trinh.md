@@ -17,11 +17,11 @@ OHLCV là bộ dữ liệu giá và khối lượng giao dịch của một tài
 
 ## Slide 2 — Web app: từ tổng quan đến quyết định (FE page: Dashboard, Explorer, Predict, Models)
 
-“Luồng bắt đầu từ Dashboard để xem snapshot thị trường. Explorer và Historical giúp xem các coin cùng chuỗi OHLCV. Trang Predict nhận lựa chọn mô hình và horizon, rồi hiển thị lịch dự báo. Trang Models trình bày các chỉ số đánh giá. Dữ liệu cache có nhiều symbol, nhưng model supervised chỉ được train trên BTC, vì thế giao diện dự báo hiện giới hạn BTC.”
+“Luồng bắt đầu từ Dashboard để xem snapshot thị trường. Explorer và Historical giúp xem các coin cùng chuỗi OHLCV. Trang Predict nhận lựa chọn coin, model và horizon; mỗi coin trong danh sách có scaler/model riêng. Trang Models trình bày các chỉ số đánh giá. Cache hiện có 13 symbol được train độc lập.”
 
 ## Slide 3 — Data audit (FE page: Historical, About)
 
-“CSV Kaggle có 83 dòng và 14 cột metadata, không có chuỗi giá theo thời gian. Pipeline dùng Yahoo Finance qua yfinance để lấy OHLCV. Cache hiện có 9.490 dòng, 34 cột và 13 symbol. Hai nguồn có vai trò khác nhau: Kaggle mô tả tài sản, còn chuỗi OHLCV đến từ Yahoo Finance. Mô hình hiện chỉ sử dụng BTC.”
+“CSV Kaggle có 83 dòng và 14 cột metadata, không có chuỗi giá theo thời gian. Pipeline dùng Yahoo Finance qua yfinance để lấy OHLCV. Cache hiện có 9.490 dòng, 34 cột và 13 symbol. Hai nguồn có vai trò khác nhau: Kaggle mô tả tài sản, còn chuỗi OHLCV đến từ Yahoo Finance. Mỗi symbol cache có model train riêng.”
 
 ## Slide 4 — Label và feature pipeline (FE page: Predict)
 
@@ -41,7 +41,7 @@ OHLCV là bộ dữ liệu giá và khối lượng giao dịch của một tài
 
 ## Slide 8 — EDA và residual diagnostics (FE page: Models)
 
-“Phân tích residual dùng toàn bộ 140 ngày test của BTC. Residual được định nghĩa bằng actual trừ predicted. Trung bình residual là âm 134,94 đô la; dấu âm cho thấy mô hình hơi dự báo cao hơn giá thực trên trung bình. Phân vị 95 của APE là 6,31 phần trăm. Đây là thống kê mô tả một cửa sổ test, không chứng minh hiệu quả giao dịch hoặc khái quát sang coin khác.”
+“Residual chart hiện tập trung vào BTC, dùng toàn bộ 140 ngày test. Residual là actual trừ predicted; trung bình âm 134,94 đô la, nghĩa là dự báo cao hơn giá thực nhẹ trên trung bình. APE percentile 95 là 6,31 phần trăm. Mỗi coin có metrics riêng ở API; không suy rộng kết luận BTC sang coin khác.”
 
 ## Slide 9 — Serving và nghiệp vụ (FE page: Predict)
 
@@ -49,5 +49,5 @@ OHLCV là bộ dữ liệu giá và khối lượng giao dịch của một tài
 
 ## Slide 10 — Kiến trúc và kết luận (FE page: About, Models)
 
-“Luồng tổng thể là Next.js gọi FastAPI; FastAPI dùng cache dữ liệu và bundle mô hình đã train. M1 thắng theo validation, còn M4 có RMSE thấp nhất trên test; mỗi metric cho một góc nhìn khác nhau. Kết quả chỉ dựa trên một cửa sổ test BTC, MLP còn cảnh báo hội tụ, và chưa phải bằng chứng cho ứng dụng trading. Video demo 5 đến 10 phút chưa được tạo; em sẽ quay riêng theo yêu cầu.”
+“Luồng tổng thể là Next.js gọi FastAPI; FastAPI chọn bundle theo symbol từ cache và model artifacts. Với BTC, M1 thắng validation, còn M4 có RMSE test thấp nhất; mỗi metric cho góc nhìn khác nhau. Các coin khác có kết quả riêng. Đánh giá vẫn chỉ là một cửa sổ test theo coin, MLP còn cảnh báo hội tụ, và đây chưa phải bằng chứng cho ứng dụng trading. Video demo 5 đến 10 phút em sẽ quay riêng.”
 
