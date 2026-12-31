@@ -19,5 +19,5 @@
 
 ## Trạng thái đánh giá
 
-Con số 8,75/20 (4,5/10) trong workbook là điểm giả định/minh họa, không phải điểm thật. Artifact hiện có 13 coin, mỗi coin được so 10 cấu hình; validation chọn M1 cho cả 13. Local API từng trả predict 200 cho các coin đã train. Production `/api/predict` hiện trả 503 do lỗi tương thích sklearn khi nạp pickle; chưa xác nhận deploy thành công. Deck Canva và script được cập nhật theo metrics này; video demo chưa tạo.
+Con số 8,75/20 (4,5/10) trong workbook là điểm giả định/minh họa, không phải điểm thật. Artifact hiện có 13 coin, mỗi coin được so 10 cấu hình; validation chọn M1 cho cả 13. Production API đã deploy bundle gzip với sklearn 1.9.1; `/health` và predict BTC/M1/1 ngày, ETH/M4/7 ngày, SOL/M10/30 ngày trả 200. Deck Canva và script dùng metrics hiện tại; video demo chưa tạo.
 

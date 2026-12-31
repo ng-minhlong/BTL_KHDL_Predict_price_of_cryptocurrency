@@ -39,7 +39,7 @@ Website dùng Next.js làm giao diện, gọi Python FastAPI để lấy dữ li
 
 - Cache có 13 symbol thực tế, 9.490 dòng × 34 cột. Đã train độc lập cả 13 symbol. API chỉ nhận symbol có model artifact tương ứng.
 - `window_days` hiện là tham số API nhưng chưa tác động đến dữ liệu huấn luyện/inference.
-- `models.pkl` lưu scaler và model; không lưu M1 vì baseline được tính bằng giá gần nhất.
+- `models.pkl.gz` là serving bundle nén chứa scaler và model M2–M10 theo coin; không lưu estimator cho M1 vì baseline được tính bằng giá gần nhất.
 - Mỗi symbol dùng split thời gian 60/20/20, chọn model theo validation RMSE, fit lại scaler/model trên train+validation rồi đánh giá trên test. `GET /api/models/performance?symbol=...` trả metrics tương ứng.
 - EDA/residual report đầy đủ 140 test points nằm trong `python/artifacts/eda-residual-analysis.md` và `btc_test_residuals.csv`.
 - Source Yahoo Finance qua `yfinance` có thể thay đổi khả năng truy xuất/lịch sử; artifact hiện tại là snapshot.

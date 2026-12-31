@@ -22,7 +22,7 @@ Ngày rà soát: 30/12/2026. Áp dụng đúng sheet `Nhóm 01 người` trong `
 | 4 | Thống kê mẫu | CSV 83 x 14; OHLCV cache 9.490 x 34 | Có số hàng/cột; cần ghi số symbol, khoảng ngày, missing/duplicates và biểu đồ EDA. |
 | 5 | Chỉ số đánh giá | MAE, RMSE, MAPE, R², train/inference time | Có trong JSON cho 10 mô hình BTC; bổ sung ý nghĩa và protocol. |
 | 6 | Thống kê/phân tích lỗi | actual-vs-predicted, residuals, APE theo ngày trong JSON | Có dữ liệu đầu vào cho phân tích, nhưng chưa có phần diễn giải/biểu đồ dễ trình bày; đang bổ sung tài liệu. |
-| 7–16 | 10 mô hình/cải tiến | `model_metrics.json`, `models.pkl`, `tuning_report.json` | Đã train 10 cấu hình; Ridge M4 và RF M7 dùng tham số được chọn trên validation. Config và serving artifacts dùng protocol 60/20/20 hiện tại. |
+| 7–16 | 10 mô hình/cải tiến | `model_metrics.json`, `models.pkl.gz`, `tuning_report.json` | Đã train 10 cấu hình riêng theo coin; validation chọn winner theo RMSE. Serving bundle gzip được deploy cùng protocol 60/20/20. |
 | 17 | Video demo 5–10 phút | Chưa tạo theo chỉ dẫn của người dùng | Chưa có artifact; người dùng sẽ tự quay. Đây là điểm rubric còn rủi ro đến khi có video. |
 | 18 | Ngữ cảnh/người dùng | Ứng dụng phân tích tham khảo cho người cần theo dõi BTC | Cần nêu người dùng/địa chỉ triển khai cụ thể trong phần đóng gói. |
 | 19 | Quy trình nghiệp vụ | Dashboard → khám phá → cấu hình dự báo → xem metrics/lịch sử | Có thể demo bằng website; phải trình bày quy trình rõ ràng. |
@@ -69,5 +69,5 @@ M4 có RMSE test thấp nhất, nhưng M1 được chọn theo validation RMSE 1
 - Serving chọn M1 Persistence theo validation RMSE **1314.0256**. Test 140 ngày (2026-07-29 đến 2026-12-15): M1 MAE **1178.9228**, RMSE **1802.6306**, MAPE **1.7618%**, R² **0.9761**. M4 Ridge có test RMSE thấp hơn (**1730.1701**) nhưng không dùng test để đổi lựa chọn.
 - MLP có cảnh báo chưa hội tụ hết `max_iter=500`; metrics yếu. Đây là hạn chế cần trình bày.
 - EDA/residual report được tạo từ artifact hiện hành: `python/artifacts/eda-residual-analysis.md`; 9,490 rows, 13 symbols, đủ 140 residual test points, residual mean −$134.94, APE P95 6.31%.
-- API đã xác minh local: health/models/BTC predict 200, ETH predict 422. Sau khi pin scikit-learn 1.9.1, bundle metadata và runtime local cùng version; production cần redeploy mới để xác nhận.
+- API local và production đã xác minh: production health 200; BTC/M1/1 ngày, ETH/M4/7 ngày, SOL/M10/30 ngày đều predict 200 và trả đủ schedule; runtime sklearn 1.9.1.
 

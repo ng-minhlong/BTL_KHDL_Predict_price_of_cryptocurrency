@@ -1,3 +1,4 @@
+import gzip
 import json
 import os
 import pickle
@@ -19,7 +20,7 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "crypto_ohlcv.csv"
 METRICS_PATH = BASE_DIR / "artifacts" / "model_metrics.json"
-MODELS_PATH = BASE_DIR / "artifacts" / "models.pkl"
+MODELS_PATH = BASE_DIR / "artifacts" / "models.pkl.gz"
 
 app = FastAPI(title="QuantCrypto Research Lab API", version="1.0.0")
 
@@ -88,12 +89,12 @@ def load_models_bundle() -> dict:
     if not MODELS_PATH.exists():
         raise HTTPException(status_code=503, detail="Trained models not found.")
     try:
-        with open(MODELS_PATH, "rb") as f:
+        with gzip.open(MODELS_PATH, "rb") as f:
             bundle = pickle.load(f)
     except Exception as exc:
         raise HTTPException(
             status_code=503,
-            detail="Model artifact could not be loaded. Deploy it with the same scikit-learn version used during training (1.9.1), then redeploy the API.",
+            detail=f"Compressed model artifact could not be loaded with scikit-learn {sklearn.__version__}. Ensure this runtime matches the training version (1.9.1) and deploy the matching bundle.",
         ) from exc
     artifact_version = bundle.get("sklearn_version")
     if artifact_version and artifact_version != sklearn.__version__:
@@ -110,6 +111,9 @@ def health():
         "status": "ok",
         "dataset_loaded": DATA_PATH.exists(),
         "models_trained": MODELS_PATH.exists() and METRICS_PATH.exists(),
+        "runtime_sklearn_version": sklearn.__version__,
+        "model_artifact": MODELS_PATH.name,
+        "model_artifact_bytes": MODELS_PATH.stat().st_size if MODELS_PATH.exists() else 0,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

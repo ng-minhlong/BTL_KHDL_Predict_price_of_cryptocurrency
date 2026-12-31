@@ -40,7 +40,7 @@ Thời lượng gợi ý: 8–10 phút. Số liệu lấy từ artifact hiện t
 
 ## Slide 10 — Production check và kết luận (`/predict`, Backend/API)
 
-“Local API đã được kiểm, nhưng production hiện chưa ổn: `/api/predict` trên Vercel trả 503. Log chỉ ra artifact được tạo với scikit-learn 1.9.1 còn runtime là 1.10.0, gây lỗi khi nạp pickle. Vì vậy cần deploy lại đúng dependency và bundle, sau đó kiểm tra health, metrics và predict với nhiều coin. Kết luận chuyên môn là pipeline đã có đủ bước và benchmark, nhưng production chỉ được xác nhận sau smoke test thành công.”
+“Ban đầu API lỗi do bundle pickle không tương thích runtime. Em đã nén bundle và force deploy vào project FastAPI có Root Directory python bằng scikit-learn 1.9.1. Hiện health trả 200; BTC M1 một ngày, ETH M4 bảy ngày và SOL M10 ba mươi ngày đều predict 200 với schedule đủ bước. Đây là smoke test cho baseline, hồi quy và MLP.”
 
 ### Câu chốt
 

@@ -1,26 +1,33 @@
-# Khắc phục `/api/predict` trên Vercel
+# Khắc phục API `/api/predict` trên Vercel
 
-## Nguyên nhân trong log
+## Lỗi và nguyên nhân
 
-Artifact `models.pkl` được lưu bằng scikit-learn **1.9.1**, trong khi Vercel runtime nạp scikit-learn **1.10.0**. Log có `InconsistentVersionWarning`, sau đó cây sklearn lỗi khi unpickle: `TypeError: __cinit__() takes exactly 4 positional arguments (3 given)`. Endpoint metrics đọc JSON nên vẫn chạy; predict cần unpickle model bundle nên lỗi.
+`POST /api/predict` trả HTTP 503 khi FastAPI gọi `pickle.load`. Artifact ban đầu được train bằng scikit-learn **1.9.1**, còn runtime của deployment cũ nạp **1.10.0**, khiến cây sklearn không deserialize được.
 
-## Thay đổi đã làm
+## Thay đổi đã triển khai
 
-- Pin `scikit-learn==1.9.1` trong `BTL/python/requirements.txt` để runtime khớp phiên bản tạo artifact.
-- Model bundle giờ lưu trường `sklearn_version`.
-- API trả HTTP 503 có thông tin khi artifact không load được hoặc version metadata khác, thay vì để exception ASGI tràn ra log.
-- Đã train lại bundle bằng scikit-learn 1.9.1 cục bộ.
+- Giữ `scikit-learn==1.9.1` trong `python/requirements.txt` để khớp với artifact.
+- Nén bundle gốc `python/artifacts/models.pkl` thành `models.pkl.gz` (46,038,933 bytes); API dùng `gzip.open` để nạp cùng nội dung model.
+- `python/.vercelignore` loại `artifacts/models.pkl` thô khỏi Function bundle. Pickle gốc vẫn ở Git LFS; bản nén nhỏ được dùng khi serving.
+- Pipeline `train_multi_coin.py` nay tạo cả pickle gốc và bundle gzip sau mỗi lần train.
+- `/health` trả thêm runtime sklearn version, tên artifact và kích thước artifact để kiểm tra deployment.
 
-## Các bước deploy cần làm
+## Deployment
 
-1. Đảm bảo Vercel project Root Directory trỏ tới `BTL/python` (nơi có `requirements.txt`, `app/`, `data/`, `artifacts/`).
-2. Push các thay đổi mới nhất hoặc deploy lại từ đúng commit chứa `requirements.txt`, `app/main.py`, `models.pkl` và `model_metrics.json`.
-3. Vercel Build Logs phải cho thấy cài `scikit-learn==1.9.1`. Nếu log vẫn là 1.10.0, project đang dùng root/requirements khác hoặc deployment cũ.
-4. Sau deploy, gọi `GET /health`, `GET /api/models/performance`, rồi `POST /api/predict` với `{ "symbol":"BTC", "model_id":"M1", "horizon_days":7 }`.
-5. Kỳ vọng health/metrics/predict đều 200 cho symbol đã train; symbol không nằm trong bundle trả 404.
+Project đúng là `btl-khdl-predict-price-of-cryptocurrency`, Root Directory `python`, gắn domain production `api-khdl-group39.vercel.app`. Deploy từ repository root để Vercel áp dụng Root Directory đúng; dùng archive `tgz` vì source pickle gốc vượt giới hạn upload mặc định. `--force` bỏ build cache để cài lại dependency từ manifest.
 
-## Mở rộng model theo coin
+```powershell
+cd C:\Users\Thinkpad\Desktop\KHDL\BTL
+vercel deploy --prod --force --yes --archive=tgz
+```
 
-Artifacts mới chứa 13 bundle riêng (ADA, ATOM, AVAX, BNB, BTC, DOGE, DOT, ETH, LINK, LTC, SHIB, SOL, XRP), mỗi coin có scaler/10 model/metrics riêng. `models.pkl` khoảng 174 MB; xác nhận deployment package vẫn dưới giới hạn Python Functions của project. API giữ bundle/metrics trong process cache để tránh load lại file lớn cho từng request. Local TestClient đã trả predict 200 cho đủ 13 symbol.
+## Kết quả smoke test production
 
-Chưa thể xác nhận production đã sửa chỉ từ log cũ; cần redeploy và gọi endpoint mới. Đừng deploy code mới cùng pickle cũ nếu chưa rebuild bundle bằng cùng môi trường/version.
+| Request | Kết quả |
+|---|---|
+| `GET /health` | 200; runtime scikit-learn 1.9.1; artifact `models.pkl.gz` |
+| BTC, M1, horizon 1 | 200; schedule có 1 bước |
+| ETH, M4, horizon 7 | 200; schedule có 7 bước |
+| SOL, M10, horizon 30 | 200; schedule có 30 bước |
+
+Kiểm tra được thực hiện trên `https://api-khdl-group39.vercel.app`. Đây là smoke test cho các horizon/model đã nêu, không thay thế kiểm thử tải hoặc kiểm định chất lượng dự báo.

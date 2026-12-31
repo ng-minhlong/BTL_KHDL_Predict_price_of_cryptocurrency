@@ -33,7 +33,7 @@ M1 Persistence (`Close_t`); M2 OLS; M3 Ridge alpha 1; M4 Ridge alpha 10; M5 Lass
 
 ## Metrics/artifacts hiện lưu
 
-`python/artifacts/model_metrics.json`, `python/artifacts/models.pkl`.
+`python/artifacts/model_metrics.json`, `python/artifacts/models.pkl.gz` (serving) và `models.pkl` (pickle gốc, Git LFS).
 - M5: MAE 1199.2567; RMSE 1730.6150; MAPE 1.7926%; R² .9780.
 - M1: MAE 1178.9228; RMSE 1802.6306; MAPE 1.7618%; R² .9761.
 - M2: 1225.1073; 1883.1104; 1.8528%; .9739.
@@ -50,7 +50,7 @@ M5 best on RMSE only; baseline better MAE/MAPE. MLP is substantially worse. Valu
 
 Entrypoint `python/app/main.py`, run from `BTL/python`: `uvicorn app.main:app --host 0.0.0.0 --port 8000`. Endpoints: `/health`, `/api/overview`, `/api/coins`, `/api/coins/{symbol}/history`, `/api/models/performance`, `/api/predict`, `/api/historical`.
 
-Prediction contract: `{symbol, model_id, horizon_days (1..30), window_days (30..730)}`. Response includes latest observed, target forecast, expected pct, direction, series and schedule. Current model bundle is BTC-only. Code was improved to reject non-BTC requests (422), keep the newest row when its features are complete even though future target is null, and rebuild lag/rolling/technical features recursively each step. `window_days` remains accepted but unused. Verified py_compile, FastAPI health 200, BTC forecast 200, ETH forecast 422; 3-step BTC response returned a 3-row schedule.
+Prediction contract: `{symbol, model_id, horizon_days (1..30), window_days (30..730)}`. Response includes latest observed, target forecast, expected pct, direction, series and schedule. Current model bundle covers 13 symbols and loads `artifacts/models.pkl.gz`. Forecasting rebuilds lag/rolling/technical features recursively each step. `window_days` remains accepted but unused. Production was verified for BTC/M1/1 day, ETH/M4/7 days and SOL/M10/30 days; each returned HTTP 200 and a schedule of the requested length.
 
 ## Next.js pages
 
@@ -60,29 +60,27 @@ Auth UI and Better Auth source exist. Neon/Resend external credentials must be p
 
 > **State update:** current prediction supports all 13 symbols in cache. Sections below that describe the earlier BTC-only API are historical; use this update and the current code/artifacts as truth.
 
-## Validation tuning integrated into serving (current)
+## Multi-coin serving protocol (current)
 
-Run from `BTL/python`: `python pipeline/tune_hyperparameters.py`. It uses cached BTC data and chronological 60/20/20 split; the scaler is fitted on train for validation search, then train+validation for final test. Ridge grid `{0.01, 0.1, 1, 10, 100}` selected alpha `0.01` (validation RMSE 1386.1426; final test RMSE 1730.1701, MAE 1187.0490, MAPE 1.7626%, R² .9780). Random Forest grid has 18 combinations over trees `{100,200}`, depth `{8,12,16}`, leaf `{1,3,5}`; chosen `{100,8,5}` (validation RMSE 4864.6287; final test RMSE 5341.7713, MAE 3049.5977, MAPE 5.3323%, R² .7901). Full report is `python/artifacts/tuning_report.json`.
+Run from `BTL/python`: `python pipeline/train_multi_coin.py`. It trains each cached symbol independently, uses the chronological 60/20/20 split, fits the scaler on train for validation selection, then refits on train+validation before test. The ten serving configurations and current winners are recorded in `model_metrics.json` and the model workbook. Current artifact selects persistence M1 for all 13 coins.
 
-Each of the 13 cached symbols has an independently trained 10-model bundle and metrics, using chronological 60/20/20 split and validation-RMSE selection. M4/M7 use selected configurations. `model_metrics.json` and `models.pkl` were regenerated as per-symbol artifacts. The older standalone tuning report is supplemental evidence.
+Each of the 13 cached symbols has an independently trained 10-model bundle and metrics, using chronological 60/20/20 split and validation-RMSE selection. `model_metrics.json` and per-symbol model bundles were regenerated; serving loads the gzipped `models.pkl.gz`. The older standalone tuning report is supplemental evidence.
 
-## Key corrections / next steps
+## Current verified deployment
 
-1. Add split indices, date range and sample sizes to artifact/report.
-2. Integrate the separately tuned configurations into serving artifacts and rerun all metrics under one consistent protocol.
-3. Add data profiling (NA/duplicates/coverage/outlier chart), error interpretation and plots.
-4. Test `/api/predict` BTC recursive behavior and non-BTC 422; check frontend route/API wiring.
-5. Clarify cached data vs live data, no evidence of production-level trading readiness.
-6. User asked to defer demo video; do not create video now. User intends to record.
-7. Provide scoring evidence references (screenshots/page mapping) and update workbook only with verifiable evidence.
+Production project `btl-khdl-predict-price-of-cryptocurrency` uses Root Directory `python`. API bundle is gzip-compressed to fit the Vercel function size cap. `/health` reports scikit-learn 1.9.1; production tests passed for BTC/M1/1 day, ETH/M4/7 days and SOL/M10/30 days, each with the requested schedule length.
 
-## Verification from 2026-12-30
+## Remaining scope
 
-- `python -m py_compile app/main.py pipeline/ingest_and_train.py`: pass.
-- FastAPI TestClient: `/health` 200; `/api/predict` BTC 200; `/api/predict` ETH 422 as expected.
-- Next.js production `node node_modules/next/dist/bin/next build`: compile, lint/type validation, static generation, and build traces completed; all listed routes were generated.
-- `npm run build` is not configured in this package; invoke Next CLI directly or add a build script as a separate change.
-- The serving training pipeline was rerun with train/validation/test 60/20/20. It selected M1 by validation RMSE and regenerated both serving artifacts.
-- EDA/residual analysis covers all 140 test points; outputs: `artifacts/eda-residual-analysis.md`, `eda_residual_report.json`, `btc_test_residuals.csv`, and `dataset_profile_by_symbol.csv`.
-- No auth integration test with external services was performed.
+- Demo video remains intentionally deferred; the user will record it.
+- Neon/Resend authentication needs external credentials and an end-to-end verification before it can be described as production-ready.
+- The model is a research/demo tool; no trading profitability claim is supported.
+
+## Verification from 2026-12-31
+
+- `python -m py_compile python/app/main.py python/pipeline/train_multi_coin.py`: pass.
+- Production `GET /health`: 200; runtime scikit-learn 1.9.1; loaded artifact `models.pkl.gz`.
+- Production predictions passed: BTC/M1/horizon 1, ETH/M4/horizon 7, SOL/M10/horizon 30; each schedule length matched its horizon.
+- The prior uncompressed deployment exceeded the 225 MB function cap. The current deployment excludes raw `models.pkl` and serves the 46 MB gzip bundle.
+- The Next.js type check passed. A later production build hit an `ENOENT` while tracing `.next`; multiple Node processes were already running, so do not claim that build completed.
 

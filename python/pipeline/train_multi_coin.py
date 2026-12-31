@@ -1,4 +1,5 @@
 """Train and evaluate an independent bundle for each cached cryptocurrency."""
+import gzip
 import json
 import pickle
 import time
@@ -101,7 +102,13 @@ def main():
     if not metrics_by_symbol:
         raise RuntimeError("No symbol had enough valid rows for training.")
     bundle = {"models_by_symbol": models_by_symbol, "symbols": sorted(models_by_symbol), "sklearn_version": sklearn.__version__}
-    (ARTIFACTS / "models.pkl").write_bytes(pickle.dumps(bundle))
+    raw_bundle = ARTIFACTS / "models.pkl"
+    compressed_bundle = ARTIFACTS / "models.pkl.gz"
+    raw_bundle.write_bytes(pickle.dumps(bundle))
+    with raw_bundle.open("rb") as source, compressed_bundle.open("wb") as raw_target:
+        with gzip.GzipFile(fileobj=raw_target, mode="wb", compresslevel=6, mtime=0) as target:
+            while chunk := source.read(4 * 1024 * 1024):
+                target.write(chunk)
     payload = dict(metrics_by_symbol.get("BTC", next(iter(metrics_by_symbol.values()))))
     payload["available_symbols"] = sorted(metrics_by_symbol)
     payload["by_symbol"] = metrics_by_symbol

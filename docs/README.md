@@ -241,7 +241,9 @@ Dự án chỉ được coi là hoàn tất khi:
 
 ### Model theo từng cryptocurrency
 
-`python/pipeline/train_multi_coin.py` train độc lập từng symbol có trong `python/data/crypto_ohlcv.csv`; mỗi symbol được chia theo thời gian 60/20/20, chọn model theo validation RMSE và lưu scaler/model/metrics riêng. Cache hiện có 13 symbol. `POST /api/predict` chọn bundle bằng `symbol`, còn `GET /api/models/performance?symbol=ETH` trả kết quả coin tương ứng. Không train trong request của người dùng.
+`python/pipeline/train_multi_coin.py` train độc lập từng symbol có trong `python/data/crypto_ohlcv.csv`; mỗi symbol được chia theo thời gian 60/20/20, chọn model theo validation RMSE và lưu scaler/model/metrics riêng. Cache hiện có 13 symbol. `POST /api/predict` chọn bundle bằng `symbol`, còn `GET /api/models/performance?symbol=ETH` trả kết quả coin tương ứng. Không train trong request của người dùng. Pipeline lưu pickle gốc `models.pkl` và serving bundle `models.pkl.gz`; FastAPI nạp bản gzip, còn `.vercelignore` loại pickle thô khỏi Function bundle.
+
+API production đang deploy tại `https://api-khdl-group39.vercel.app`. `/health` đã xác nhận runtime scikit-learn 1.9.1; smoke test BTC/M1/1 ngày, ETH/M4/7 ngày và SOL/M10/30 ngày đều trả HTTP 200 cùng schedule đúng độ dài.
 
 Lệnh chạy cụ thể phụ thuộc cấu trúc và dependency thực tế trong hai thư mục. Coding agent phải kiểm tra script/config hiện có rồi ghi lệnh chính xác vào:
 
