@@ -19,7 +19,7 @@ import { AskAiWidget } from "@/components/AskAiWidget";
 import { QRCodeSVG } from "qrcode.react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", icon: LayoutGrid },
+  { href: "/home", label: "Overview", icon: LayoutGrid },
   { href: "/explorer", label: "Cryptocurrency Explorer", icon: SlidersHorizontal },
   { href: "/predict", label: "Price Prediction", icon: TrendingUp },
   { href: "/models", label: "Model Performance", icon: BarChart3 },
@@ -28,7 +28,7 @@ const NAV_ITEMS = [
 ];
 
 const PAGE_TITLES: Record<string, { breadcrumb: string; title: string }> = {
-  "/": { breadcrumb: "Overview", title: "Market Overview" },
+  "/home": { breadcrumb: "Overview", title: "Market Overview" },
   "/explorer": { breadcrumb: "Cryptocurrency Explorer", title: "Cryptocurrency Explorer" },
   "/predict": { breadcrumb: "Price Prediction", title: "ML Price Prediction Workspace" },
   "/models": { breadcrumb: "Model Performance", title: "Model Evaluation & Benchmarking" },
@@ -44,6 +44,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (AUTH_ROUTES.some((r) => pathname.startsWith(r))) {
     return <div className="min-h-screen bg-[#f8fafc]">{children}</div>;
+  }
+
+  if (pathname === "/") {
+    return <>{children}</>;
   }
 
   const meta = PAGE_TITLES[pathname] || { breadcrumb: "Dashboard", title: "QuantCrypto" };
@@ -66,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <div>
           <div className="flex items-center justify-between px-4 py-5 border-b border-[#e2e8f0]/60">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/home" className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-[#1d4ed8] flex items-center justify-center text-white">
                 <TrendingUp className="w-4 h-4" />
               </div>

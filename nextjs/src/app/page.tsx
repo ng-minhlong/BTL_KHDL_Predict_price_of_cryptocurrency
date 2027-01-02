@@ -1,324 +1,221 @@
-"use client";
-
-import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import {
+  Activity,
+  ArrowDownRight,
+  ArrowRight,
+  BarChart3,
+  Check,
+  Database,
   LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-import { Coins, Landmark, Percent, TrendingUp, ArrowRight, Search } from "lucide-react";
-import { fetchApi, OverviewResponse } from "@/lib/api";
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 
-const ASSET_COLORS: Record<string, string> = {
-  BTC: "#1d4ed8",
-  ETH: "#059669",
-  SOL: "#d97706",
-  BNB: "#64748b",
-};
+const highlights = [
+  { value: "13", label: "Crypto assets" },
+  { value: "10", label: "Model configurations" },
+  { value: "30 days", label: "Forecast horizon" },
+];
 
-export default function OverviewPage() {
-  const [data, setData] = useState<OverviewResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [activeAssets, setActiveAssets] = useState<string[]>(["BTC", "ETH", "SOL", "BNB"]);
-  const [timeframe, setTimeframe] = useState<"30D" | "90D">("90D");
-  const [search, setSearch] = useState("");
-  const [trendFilter, setTrendFilter] = useState<"ALL" | "Bullish" | "Bearish">("ALL");
+const capabilities = [
+  {
+    icon: Database,
+    title: "Explore market data",
+    text: "Inspect historical prices, returns, volatility, and market signals across the supported assets.",
+    href: "/explorer",
+    link: "Explore the data",
+  },
+  {
+    icon: LineChart,
+    title: "Create a forecast",
+    text: "Choose a cryptocurrency, compare model configurations, and view a daily forecast schedule.",
+    href: "/predict",
+    link: "Open predictions",
+  },
+  {
+    icon: BarChart3,
+    title: "Review model results",
+    text: "Compare validation and test metrics, then inspect residuals and the limits of the results.",
+    href: "/models",
+    link: "View evaluation",
+  },
+];
 
-  useEffect(() => {
-    fetchApi<OverviewResponse>("/api/overview")
-      .then(setData)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+export default function LandingPage() {
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#f7f9fd] text-[#10213d]">
+      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
+        <Link href="/" className="flex items-center gap-3" aria-label="QuantCrypto home">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1749d1] text-white shadow-lg shadow-blue-900/15">
+            <TrendingUp className="h-5 w-5" />
+          </span>
+          <span>
+            <span className="block text-sm font-extrabold tracking-tight">QuantCrypto</span>
+            <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-[#75839b]">Research Lab</span>
+          </span>
+        </Link>
 
-  const toggleAsset = (sym: string) => {
-    setActiveAssets((prev) =>
-      prev.includes(sym) ? (prev.length > 1 ? prev.filter((s) => s !== sym) : prev) : [...prev, sym]
-    );
-  };
+        <nav className="hidden items-center gap-8 text-sm font-medium text-[#52627c] md:flex">
+          <Link href="#features" className="transition hover:text-[#1749d1]">Platform</Link>
+          <Link href="/models" className="transition hover:text-[#1749d1]">Models</Link>
+          <Link href="/about" className="transition hover:text-[#1749d1]">Methodology</Link>
+        </nav>
 
-  const chartData = useMemo(() => {
-    if (!data) return [];
-    const slice = timeframe === "30D" ? data.index_series.slice(-30) : data.index_series;
-    return slice;
-  }, [data, timeframe]);
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/login" className="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-[#52627c] transition hover:bg-white hover:text-[#1749d1] sm:inline-flex">
+            Sign in
+          </Link>
+          <Link href="/home" className="inline-flex items-center gap-2 rounded-xl bg-[#1749d1] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#103bb1] sm:text-sm">
+            Open dashboard <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </header>
 
-  const filteredSignals = useMemo(() => {
-    if (!data) return [];
-    return data.market_signals.filter((s) => {
-      const matchSearch =
-        s.name.toLowerCase().includes(search.toLowerCase()) ||
-        s.symbol.toLowerCase().includes(search.toLowerCase());
-      const matchTrend = trendFilter === "ALL" || s.trend === trendFilter;
-      return matchSearch && matchTrend;
-    });
-  }, [data, search, trendFilter]);
+      <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:px-10 lg:pb-28 lg:pt-20">
+        <div className="pointer-events-none absolute -left-48 top-0 h-[520px] w-[520px] rounded-full bg-blue-200/30 blur-3xl" />
+        <div className="relative z-[1] max-w-2xl">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/85 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#1749d1] shadow-sm sm:text-xs">
+            <Sparkles className="h-3.5 w-3.5" />
+            Data science for digital assets
+          </div>
+          <h1 className="text-[2.75rem] font-black leading-[1.05] tracking-[-0.055em] text-[#10213d] sm:text-6xl lg:text-[4.4rem]">
+            See the signal.
+            <span className="mt-1 block text-[#1749d1]">Understand the forecast.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-[#66748d] sm:text-lg sm:leading-8">
+            Explore cryptocurrency market data, compare forecasting models, and inspect every prediction in one clear research workspace.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/home" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1749d1] px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#103bb1]">
+              Explore the dashboard <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/predict" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#dce4f1] bg-white px-6 py-3.5 text-sm font-bold text-[#263b5d] transition hover:border-blue-200 hover:text-[#1749d1]">
+              Try a prediction <TrendingUp className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#7b879b]">
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Historical data exploration</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Transparent model evaluation</span>
+          </div>
+        </div>
 
-  if (loading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-white rounded-xl border border-[#e2e8f0]" />
+        <div className="relative z-[1] mx-auto w-full max-w-[560px] lg:justify-self-end">
+          <div className="absolute -right-4 -top-7 h-32 w-32 rounded-full bg-cyan-200/50 blur-3xl" />
+          <div className="absolute -bottom-6 -left-8 h-36 w-36 rounded-full bg-indigo-200/50 blur-3xl" />
+          <div className="relative rounded-[1.7rem] border border-white bg-white/90 p-3 shadow-[0_32px_90px_-38px_rgba(24,55,112,0.32)] sm:p-4">
+            <div className="rounded-[1.25rem] bg-[#f8faff] p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#7b879b]"><Activity className="h-4 w-4 text-[#1749d1]" /> MARKET SNAPSHOT</div>
+                  <div className="mt-3 text-sm font-bold text-[#253959]">Normalized asset performance</div>
+                  <div className="mt-1 text-[11px] text-[#8793a7]">Illustrative index · base 100</div>
+                </div>
+                <span className="rounded-lg border border-blue-100 bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#1749d1]">90D VIEW</span>
+              </div>
+
+              <div className="relative mt-6 h-48 overflow-hidden rounded-xl border border-[#e8edf6] bg-white px-3 pt-4 sm:h-56 sm:px-5">
+                <div className="absolute inset-0 flex flex-col justify-between px-3 py-5 sm:px-5">
+                  {[0, 1, 2, 3].map((line) => <div key={line} className="border-t border-dashed border-[#e8edf6]" />)}
+                </div>
+                <div className="absolute bottom-3 left-4 right-4 flex justify-between text-[9px] font-medium text-[#a1adbf] sm:left-6 sm:right-6">
+                  <span>OCT 01</span><span>OCT 30</span><span>NOV 29</span><span>DEC 29</span>
+                </div>
+                <svg className="absolute inset-x-3 top-4 h-[calc(100%-2.2rem)] w-[calc(100%-1.5rem)] sm:inset-x-5 sm:w-[calc(100%-2.5rem)]" viewBox="0 0 460 190" fill="none" preserveAspectRatio="none" aria-label="Illustrative normalized crypto index chart">
+                  <defs>
+                    <linearGradient id="landing-blue-fill" x1="230" y1="0" x2="230" y2="190" gradientUnits="userSpaceOnUse"><stop stopColor="#2f66e6" stopOpacity=".18"/><stop offset="1" stopColor="#2f66e6" stopOpacity="0"/></linearGradient>
+                  </defs>
+                  <path d="M0 159 C27 152 35 132 58 141 S91 159 111 128 S144 118 159 126 S190 144 207 96 S240 106 257 90 S288 113 309 73 S341 68 356 83 S386 90 402 45 S438 39 460 19 V190 H0 Z" fill="url(#landing-blue-fill)"/>
+                  <path d="M0 159 C27 152 35 132 58 141 S91 159 111 128 S144 118 159 126 S190 144 207 96 S240 106 257 90 S288 113 309 73 S341 68 356 83 S386 90 402 45 S438 39 460 19" stroke="#2f66e6" strokeWidth="3" strokeLinecap="round"/>
+                  <path d="M0 147 C34 145 46 138 68 146 S106 148 130 137 S163 135 184 141 S212 130 235 137 S270 118 294 127 S330 111 354 119 S389 99 412 104 S443 90 460 88" stroke="#12a782" strokeWidth="2" strokeLinecap="round" strokeDasharray="5 6"/>
+                  <circle cx="460" cy="19" r="5" fill="#2f66e6" stroke="white" strokeWidth="3"/>
+                </svg>
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {[
+                  { symbol: "BTC", name: "Bitcoin", color: "bg-[#f7931a]", change: "+8.4%" },
+                  { symbol: "ETH", name: "Ethereum", color: "bg-[#627eea]", change: "+5.1%" },
+                  { symbol: "SOL", name: "Solana", color: "bg-[#8b5cf6]", change: "+12.7%" },
+                ].map((coin) => (
+                  <div key={coin.symbol} className="rounded-xl border border-[#edf1f7] bg-white p-2.5 sm:p-3">
+                    <div className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${coin.color}`} /><span className="text-[10px] font-extrabold text-[#263b5d]">{coin.symbol}</span></div>
+                    <div className="mt-1 text-[9px] text-[#8995a8]">{coin.name}</div>
+                    <div className="mt-2 text-[11px] font-bold text-emerald-600">{coin.change}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="absolute -left-5 bottom-16 hidden items-center gap-3 rounded-2xl border border-[#eaf0f7] bg-white p-3.5 shadow-xl shadow-slate-900/10 sm:flex">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><ArrowDownRight className="h-5 w-5 rotate-180" /></span>
+              <span><span className="block text-[10px] font-semibold text-[#8190a7]">MODEL COMPARISON</span><span className="mt-0.5 block text-xs font-extrabold text-[#233756]">10 configurations</span></span>
+            </div>
+            <div className="absolute -right-3 top-20 hidden items-center gap-2 rounded-xl border border-[#eaf0f7] bg-white px-3 py-2.5 shadow-xl shadow-slate-900/10 sm:flex">
+              <ShieldCheck className="h-4 w-4 text-[#1749d1]" /><span className="text-[10px] font-bold text-[#53627a]">Validation-first</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-[#e8edf5] bg-white/80">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-[#e8edf5] px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8 lg:px-10">
+          {highlights.map((item) => (
+            <div key={item.label} className="flex items-center justify-center gap-3 py-5 sm:py-6">
+              <div className="text-xl font-black tracking-tight text-[#1749d1] sm:text-2xl">{item.value}</div>
+              <div className="text-xs font-medium text-[#718098]">{item.label}</div>
+            </div>
           ))}
         </div>
-        <div className="h-80 bg-white rounded-xl border border-[#e2e8f0]" />
-      </div>
-    );
-  }
+      </section>
 
-  if (error || !data) {
-    return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-        Failed to load market overview from Python API: {error || "Unknown error"}
-      </div>
-    );
-  }
-
-  const { kpis } = data;
-  const formatCap = (v: number) =>
-    v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${v.toLocaleString()}`;
-
-  return (
-    <div className="space-y-6">
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-[#64748b]">
-            <span>Total Cryptocurrencies</span>
-            <Coins className="w-4 h-4 text-[#1d4ed8]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums">{kpis.total_assets}</span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] font-medium">
-              Active Models
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748b]">Top-cap digital assets in Kaggle corpus</div>
+      <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#1749d1]">One research workspace</div>
+          <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-[#10213d] sm:text-4xl">From market data to model insight</h2>
+          <p className="mt-4 text-sm leading-6 text-[#718098] sm:text-base">Follow the full analysis flow with tools for data exploration, forecasting, and evaluation.</p>
         </div>
-
-        <div className="bg-white rounded-xl border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-[#64748b]">
-            <span>Total Market Capitalization</span>
-            <Landmark className="w-4 h-4 text-[#1d4ed8]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums">{formatCap(kpis.total_market_cap)}</span>
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748b]">Aggregate spot valuation (USD)</div>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {capabilities.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <article key={item.title} className="group rounded-2xl border border-[#e4eaf3] bg-white p-6 shadow-[0_10px_35px_-28px_rgba(20,45,90,0.35)] transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/5">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf3ff] text-[#1749d1]"><Icon className="h-5 w-5" /></span>
+                  <span className="text-xs font-bold tracking-[0.16em] text-[#a1adbf]">0{index + 1}</span>
+                </div>
+                <h3 className="mt-5 text-lg font-extrabold tracking-tight text-[#233756]">{item.title}</h3>
+                <p className="mt-2 min-h-[4.5rem] text-sm leading-6 text-[#718098]">{item.text}</p>
+                <Link href={item.href} className="mt-5 inline-flex items-center gap-2 text-xs font-extrabold text-[#1749d1]">
+                  {item.link}<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+                </Link>
+              </article>
+            );
+          })}
         </div>
+      </section>
 
-        <div className="bg-white rounded-xl border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-[#64748b]">
-            <span>Average Daily Return</span>
-            <Percent className="w-4 h-4 text-[#059669]" />
+      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20 lg:px-10">
+        <div className="relative overflow-hidden rounded-[1.6rem] bg-[#102b64] px-6 py-10 text-white sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:px-14">
+          <div className="pointer-events-none absolute -right-10 -top-32 h-72 w-72 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-2 -top-24 h-56 w-56 rounded-full border border-white/10" />
+          <div className="relative max-w-2xl">
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-200">Built for clear analysis</div>
+            <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">Start with the data. See how each model performs.</h2>
+            <p className="mt-3 text-sm leading-6 text-blue-100/75">Open the workspace to explore the current market snapshot and continue into a forecast.</p>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span
-              className={`text-2xl font-bold tabular-nums ${
-                kpis.avg_daily_return >= 0 ? "text-[#059669]" : "text-[#dc2626]"
-              }`}
-            >
-              {kpis.avg_daily_return >= 0 ? "+" : ""}
-              {kpis.avg_daily_return}%
-            </span>
-            <span className="text-xs text-[#64748b] tabular-nums">σ = {kpis.return_std}%</span>
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748b]">Equal-weighted 24h cross-asset return</div>
+          <Link href="/home" className="relative mt-6 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#1749d1] transition hover:-translate-y-0.5 hover:bg-blue-50 lg:mt-0">
+            Go to dashboard <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
+      </section>
 
-        <div className="bg-white rounded-xl border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-[#64748b]">
-            <span>Best Performing Crypto</span>
-            <TrendingUp className="w-4 h-4 text-[#059669]" />
-          </div>
-          {kpis.best_performer ? (
-            <>
-              <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-bold truncate">
-                  {kpis.best_performer.name}{" "}
-                  <span className="text-xs font-normal text-[#64748b]">{kpis.best_performer.symbol}</span>
-                </span>
-                <span className="text-xs font-semibold text-[#059669] tabular-nums">
-                  +{kpis.best_performer.change_24h}%
-                </span>
-              </div>
-              <div className="mt-1 text-[11px] text-[#64748b] tabular-nums">
-                Spot ${kpis.best_performer.price.toLocaleString()}
-              </div>
-            </>
-          ) : (
-            <div className="mt-2 text-sm text-[#64748b]">N/A</div>
-          )}
+      <footer className="border-t border-[#e5ebf3] bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-[#7c899e] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+          <span className="font-bold text-[#263b5d]">QuantCrypto Research Lab</span>
+          <span>Educational forecasting workspace · Not investment advice</span>
+          <Link href="/about" className="font-semibold text-[#1749d1] hover:underline">Project methodology</Link>
         </div>
-      </div>
-
-      {/* Normalized Multi-Asset Price Index */}
-      <div className="bg-white rounded-xl border border-[#e2e8f0] p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 className="text-base font-bold text-[#0f172a]">Normalized Multi-Asset Price Index</h2>
-            <p className="text-xs text-[#64748b]">
-              Compare indexed performance (Base 100) across leading cryptocurrencies.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5">
-              {["BTC", "ETH", "SOL", "BNB"].map((sym) => {
-                const active = activeAssets.includes(sym);
-                return (
-                  <button
-                    key={sym}
-                    onClick={() => toggleAsset(sym)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
-                      active
-                        ? "bg-[#eff6ff] border-[#1d4ed8] text-[#1d4ed8]"
-                        : "bg-white border-[#e2e8f0] text-[#64748b]"
-                    }`}
-                  >
-                    ● {sym}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex items-center rounded-md border border-[#e2e8f0] overflow-hidden text-xs">
-              {(["30D", "90D"] as const).map((tf) => (
-                <button
-                  key={tf}
-                  onClick={() => setTimeframe(tf)}
-                  className={`px-2.5 py-1 font-medium ${
-                    timeframe === tf ? "bg-[#1d4ed8] text-white" : "bg-white text-[#64748b]"
-                  }`}
-                >
-                  {tf}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748b" }} minTickGap={24} />
-              <YAxis tick={{ fontSize: 11, fill: "#64748b" }} domain={["auto", "auto"]} />
-              <Tooltip />
-              {activeAssets.map((sym) => (
-                <Line
-                  key={sym}
-                  type="monotone"
-                  dataKey={sym}
-                  stroke={ASSET_COLORS[sym]}
-                  strokeWidth={2}
-                  dot={false}
-                />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Market & Forecast Signals Table */}
-      <div className="bg-white rounded-xl border border-[#e2e8f0] overflow-hidden">
-        <div className="p-5 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-[#0f172a]">Cryptocurrency Market & Forecast Signals</h2>
-            <p className="text-xs text-[#64748b]">Select any asset to open in Price Prediction.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-2.5 top-2.5" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter name or symbol..."
-                className="pl-8 pr-3 py-1.5 text-xs border border-[#e2e8f0] rounded-lg focus:outline-none focus:border-[#1d4ed8]"
-              />
-            </div>
-            <select
-              value={trendFilter}
-              onChange={(e) => setTrendFilter(e.target.value as "ALL" | "Bullish" | "Bearish")}
-              className="px-2.5 py-1.5 text-xs border border-[#e2e8f0] rounded-lg bg-white"
-            >
-              <option value="ALL">All Trends</option>
-              <option value="Bullish">Bullish</option>
-              <option value="Bearish">Bearish</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#f8fafc] text-[#64748b] border-b border-[#e2e8f0]">
-              <tr>
-                <th className="px-5 py-3 font-medium">Cryptocurrency</th>
-                <th className="px-5 py-3 font-medium text-right">Price (USD)</th>
-                <th className="px-5 py-3 font-medium text-right">24h Change</th>
-                <th className="px-5 py-3 font-medium text-right">Market Cap</th>
-                <th className="px-5 py-3 font-medium text-right">7D Signal</th>
-                <th className="px-5 py-3 font-medium text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#e2e8f0]">
-              {filteredSignals.map((coin) => (
-                <tr key={coin.symbol} className="hover:bg-[#f8fafc]">
-                  <td className="px-5 py-3 font-medium text-[#0f172a]">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-[#eff6ff] text-[#1d4ed8] text-[10px] font-bold flex items-center justify-center">
-                        {coin.symbol.slice(0, 3)}
-                      </span>
-                      <span>{coin.name}</span>
-                      <span className="text-[#64748b] font-normal">{coin.symbol}</span>
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums">
-                    ${coin.price.toLocaleString(undefined, { maximumFractionDigits: 4 })}
-                  </td>
-                  <td
-                    className={`px-5 py-3 text-right font-mono tabular-nums ${
-                      coin.change_24h >= 0 ? "text-[#059669]" : "text-[#dc2626]"
-                    }`}
-                  >
-                    {coin.change_24h >= 0 ? "+" : ""}
-                    {coin.change_24h}%
-                  </td>
-                  <td className="px-5 py-3 text-right font-mono tabular-nums">
-                    {formatCap(coin.market_cap)}
-                  </td>
-                  <td className="px-5 py-3 text-right">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${
-                        coin.trend === "Bullish"
-                          ? "bg-emerald-50 text-[#059669]"
-                          : "bg-red-50 text-[#dc2626]"
-                      }`}
-                    >
-                      {coin.trend} {coin.trend_pct >= 0 ? "+" : ""}
-                      {coin.trend_pct}%
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-right">
-                    <Link
-                      href={`/predict?symbol=${coin.symbol}`}
-                      className="inline-flex items-center gap-1 text-[#1d4ed8] hover:underline font-medium"
-                    >
-                      Forecast <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+      </footer>
+    </main>
   );
 }

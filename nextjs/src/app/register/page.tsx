@@ -24,7 +24,7 @@ export default function RegisterPage() {
       setError(err.message || "Registration failed");
       return;
     }
-    router.push("/");
+    router.push("/home");
   };
 
   return (

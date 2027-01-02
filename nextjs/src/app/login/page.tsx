@@ -23,7 +23,7 @@ export default function LoginPage() {
       setError(err.message || "Invalid credentials");
       return;
     }
-    router.push("/");
+    router.push("/home");
   };
 
   return (

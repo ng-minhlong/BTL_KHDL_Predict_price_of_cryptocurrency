@@ -54,7 +54,7 @@ Prediction contract: `{symbol, model_id, horizon_days (1..30), window_days (30..
 
 ## Next.js pages
 
-Run from `BTL/nextjs`: `npx next dev`. Routes: `/` dashboard, `/explorer`, `/predict`, `/models`, `/historical`, `/about`, `/login`, `/register`, `/forgot-password`, `/reset-password`. Next.js API client calls FastAPI configured through env. Prediction UI now only offers BTC.
+Run from `BTL/nextjs`: `npx next dev`. Routes: `/` landing page, `/home` dashboard, `/explorer`, `/predict`, `/models`, `/historical`, `/about`, `/login`, `/register`, `/forgot-password`, `/reset-password`. Next.js API client calls FastAPI configured through env. Prediction UI supports all 13 cached symbols, each using its own model bundle and metrics.
 
 Auth UI and Better Auth source exist. Neon/Resend external credentials must be present and flows tested before claiming fully operational. `.env.local`/`.env.production` files exist: do not read, copy, or reveal values. `.env.example` is safe placeholder config.
 

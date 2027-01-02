@@ -6,7 +6,8 @@ Website dùng Next.js làm giao diện, gọi Python FastAPI để lấy dữ li
 
 | Page | Vai trò | Người dùng thấy gì |
 |---|---|---|
-| `/` Dashboard | Tổng quan thị trường từ `/api/overview` | Số coin, vốn hóa tổng, lợi suất ngày trung bình/độ lệch, coin tăng mạnh nhất, chỉ số giá chuẩn hóa Base 100 và bảng tín hiệu thị trường. |
+| `/` Landing page | Giới thiệu QuantCrypto và dẫn người dùng đến dashboard, dự báo, đánh giá mô hình và phương pháp. |
+| `/home` Dashboard | Tổng quan thị trường từ `/api/overview`: số coin, vốn hóa tổng, lợi suất ngày trung bình/độ lệch, coin tăng mạnh nhất, chỉ số giá chuẩn hóa Base 100 và bảng tín hiệu thị trường. |
 | `/explorer` | Khám phá coin | Danh sách coin và các chỉ số/diễn biến của từng tài sản; liên kết sang dữ liệu chi tiết. |
 | `/predict` | Tạo dự báo | Chọn một trong 13 symbol đã train riêng, model và horizon 1/7/30 ngày; xem giá observaton, target, thay đổi kỳ vọng, chart và schedule. Mỗi symbol có scaler/model bundle và metrics riêng. Dự báo nhiều bước là recursive. |
 | `/models` | Đánh giá mô hình | Bảng so sánh 10 mô hình theo MAE/RMSE/MAPE/R² và các biểu đồ actual-vs-predicted, residual/APE nếu artifact có dữ liệu. Kết quả metric hiện tại chỉ cho BTC trên một holdout theo thời gian. |
